@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Active Patients</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      background-color: white;
+      color: black;
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 2rem;
+    }
+
+    h1 {
+      color: #81c784;
+      margin-bottom: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    th, td {
+      padding: 0.75rem;
+      border-bottom: 1px solid #333;
+      text-align: left;
+    }
+
+    th {
+      color: #81c784;
+    }
+
+    td {
+      color: black;
+    }
+
+    a.back-link {
+      color: #81c784;
+      text-decoration: none;
+      display: inline-block;
+      margin-top: 2rem;
+    }
+
+    a.back-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Add Patient form styles */
+    #addPatientForm {
+      display: none;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    #addPatientForm input {
+      padding: 0.5rem;
+      border-radius: 6px;
+      border: 1px solid #81c784;
+      background-color: white;
+      color: black;
+      font-family: 'Segoe UI', sans-serif;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    #addPatientForm button {
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      border: none;
+      background-color: #81c784;
+      color: #121212;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* ✅ Success toast */
+    #successToast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background-color: #1e1e1e;
+      color: #81c784;
+      border: 1px solid #81c784;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(129, 199, 132, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 300ms ease, transform 300ms ease;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    /* ✅ Visible state */
+    #successToast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ✅ New row highlight */
+    .new-row {
+      animation: rowPulse 1200ms ease-out;
+    }
+
+    @keyframes rowPulse {
+      0%   { background-color: rgba(129, 199, 132, 0.25); }
+      60%  { background-color: rgba(129, 199, 132, 0.10); }
+      100% { background-color: transparent; }
+    }
+/* ✅ Inline success banner */
+#successBanner {
+  display: none;              /* hidden by default */
+  margin: 0.5rem 0 1rem;      /* sits between form and table */
+  padding: 0.75rem 1rem;
+  background-color: rgba(129, 199, 132, 0.12);
+  border: 1px solid #81c784;
+  color: #81c784;
+  border-radius: 8px;
+  text-align: center;
+  font-family: 'Segoe UI', sans-serif;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+#successBanner.show {
+  display: block;
+  opacity: 1;
+}
+
+
+  </style>
+</head>
+<body>
+  <h1>Active Patients</h1>
+
+  <!-- ✅ Toggle button -->
+  <button id="toggleFormBtn"
+          style="margin-bottom:1rem;padding:0.5rem 1rem;border-radius:6px;border:none;background-color:#81c784;color:#121212;font-weight:bold;cursor:pointer;">
+     Add Patient
+  </button>
+
+  <!-- ✅ Hidden form -->
+  <form id="addPatientForm">
+    <input type="text" id="nameInput" placeholder="Patient Name" required>
+    <input type="text" id="conditionInput" placeholder="Condition" required>
+    <input type="text" id="visitInput" placeholder="Last Visit (e.g. Nov 12, 2025)" required>
+    <input type="text" id="clinicianInput" placeholder="Clinician" required>
+    <button type="submit">Submit</button>
+  </form>
+
+  <!-- ✅ Search bar -->
+  <input type="text" id="searchInput" placeholder="Search patients..."
+         style="padding:0.5rem;width:100%;max-width:300px;margin-bottom:1rem;border-radius:6px;border:1px solid #81c784;background-color:white;color:black;">
+
+  <table>
+    <thead>
+      <tr>
+        <th>Patient Name</th>
+        <th>Condition</th>
+        <th>Last Visit</th>
+        <th>Clinician</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Jane Doe</td>
+        <td>Hypertension</td>
+        <td>Nov 10, 2025</td>
+        <td>Dr. Mugenzi</td>
+      </tr>
+      <tr>
+        <td>John Smith</td>
+        <td>Diabetes Type II</td>
+        <td>Nov 9, 2025</td>
+        <td>Dr. Uwase</td>
+      </tr>
+      <tr>
+        <td>Amina K.</td>
+        <td>Asthma</td>
+        <td>Nov 8, 2025</td>
+        <td>Dr. Niyonkuru</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <a href="dashboard.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+
+  <!-- ✅ Success toast container -->
+  <div id="successToast" aria-live="polite">Patient added successfully</div>
+
+  <!-- ✅ Consolidated scripts -->
+  <script>
+    // Toggle form visibility
+    document.getElementById('toggleFormBtn').addEventListener('click', function() {
+      const form = document.getElementById('addPatientForm');
+      form.style.display = form.style.display === 'none' || form.style.display === '' ? 'flex' : 'none';
+    });
+
+    // Handle form submission with validation, toast, and row highlight
+    document.getElementById('addPatientForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const name = document.getElementById('nameInput').value.trim();
+      const condition = document.getElementById('conditionInput').value.trim();
+      const visit = document.getElementById('visitInput').value.trim();
+      const clinician = document.getElementById('clinicianInput').value.trim();
+
+      if (!name || !condition || !visit || !clinician) {
+        alert("Please fill in all fields before submitting.");
+        return;
+      }
+
+      const tableBody = document.querySelector("table tbody");
+      const newRow = document.createElement("tr");
+      newRow.innerHTML = `
+        <td>${name}</td>
+        <td>${condition}</td>
+        <td>${visit}</td>
+        <td>${clinician}</td>
+      `;
+      newRow.classList.add('new-row');
+      tableBody.appendChild(newRow);
+
+      // Reset and collapse form
+      const form = document.getElementById('addPatientForm');
+      form.reset();
+      form.style.display = 'none';
+
+      // Show success toast
+      const toast = document.getElementById('successToast');
+      toast.textContent = 'Patient added successfully';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    });
+
+    // Search filter
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+      const filter = this.value.toLowerCase();
+      const rows = document.querySelectorAll("table tbody tr");
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+      });
+    });
+
+    // Optional: Export button (add a button with id="exportBtn" if you want this)
+    // document.getElementById('exportBtn').addEventListener('click', function() {
+    //   const table = document.querySelector("table");
+    //   let csv = [];
+    //   const rows = table.querySelectorAll("tr");
+    //   rows.forEach(row => {
+    //     const cols = row.querySelectorAll("th, td");
+    //     let rowData = [];
+    //     cols.forEach(col => rowData.push(col.innerText));
+    //     csv.push(rowData.join(","));
+    //   });
+    //   const csvContent = "data:text/csv;charset=utf-8," + csv.join("\n");
+    //   const link = document.createElement("a");
+    //   link.setAttribute("href", encodeURI(csvContent));
+    //   link.setAttribute("download", "patients.csv");
+    //   document.body.appendChild(link);
+    //   link.click();
+    //   document.body.removeChild(link);
+    // });
+  </script>
+</body>
+</html>

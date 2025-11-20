@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Prescriptions Issued</title>
+  <style>
+    body {
+      background-color: white;
+      color: #f1f1f1;
+      font-family: 'Segoe UI', sans-serif;
+      padding: 2rem;
+    }
+
+    h1 {
+      color: #81c784;
+      margin-bottom: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    th, td {
+      padding: 0.75rem;
+      border-bottom: 1px solid #333;
+      text-align: left;
+    }
+
+    th {
+      color: #81c784;
+    }
+
+    td {
+      color: black;
+    }
+
+    a.back-link {
+      color: #81c784;
+      text-decoration: none;
+      display: inline-block;
+      margin-top: 2rem;
+    }
+
+    a.back-link:hover {
+      text-decoration: underline;
+    }
+
+    #addPrescriptionForm {
+      display: none;
+      flex-direction: column;
+      margin-bottom: 1rem;
+    }
+
+    #addPrescriptionForm input {
+      padding: 0.5rem;
+      width: 100%;
+      max-width: 300px;
+      margin-bottom: 1rem;
+      border-radius: 6px;
+      border: 1px solid #81c784;
+      background-color: #f1f1f1;
+      color:#1e1e1e;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    #addPrescriptionForm button {
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      border: none;
+      background-color: #81c784;
+      color: #121212;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #successBanner {
+      display: none;
+      margin: 0.5rem 0 1rem;
+      padding: 0.75rem 1rem;
+      background-color: rgba(129, 199, 132, 0.12);
+      border: 1px solid #81c784;
+      color: #81c784;
+      border-radius: 8px;
+      text-align: center;
+      font-family: 'Segoe UI', sans-serif;
+      opacity: 0;
+      transition: opacity 300ms ease;
+    }
+
+    #successBanner.show {
+      display: block;
+      opacity: 1;
+    }
+
+    .new-row {
+      animation: rowPulse 1200ms ease-out;
+    }
+
+    @keyframes rowPulse {
+      0%   { background-color: rgba(129, 199, 132, 0.25); }
+      60%  { background-color: rgba(129, 199, 132, 0.10); }
+      100% { background-color: transparent; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Prescriptions Issued</h1>
+
+  <button id="toggleFormBtn"
+          style="margin-bottom:1rem;padding:0.5rem 1rem;border-radius:6px;border:none;background:#81c784;color:#121212;font-weight:bold;cursor:pointer;">
+     Add Prescription
+  </button>
+
+  <form id="addPrescriptionForm">
+    <input type="text" id="patientInput" placeholder="Patient Name" required>
+    <input type="text" id="medicationInput" placeholder="Medication" required>
+    <input type="text" id="dosageInput" placeholder="Dosage (e.g. 10mg daily)" required>
+    <input type="text" id="prescriberInput" placeholder="Prescribed By" required>
+    <button type="submit">Submit</button>
+  </form>
+
+  <div id="successBanner" role="status" aria-live="polite">Prescription added successfully</div>
+
+  <input type="text" id="searchInput" placeholder="Search prescriptions..."
+         style="padding:0.5rem;width:100%;max-width:300px;margin-bottom:1rem;border-radius:6px;border:1px solid #81c784;background-color:white;color: black;">
+
+  <table>
+    <thead>
+      <tr>
+        <th>Patient</th>
+        <th>Medication</th>
+        <th>Dosage</th>
+        <th>Prescribed By</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Dondada Rugero</td>
+        <td>Lisinopril</td>
+        <td>10mg daily</td>
+        <td>Dr. Mugenzi</td>
+      </tr>
+      <tr>
+        <td>Ubald Impuhwe</td>
+        <td>Metformin</td>
+        <td>500mg twice daily</td>
+        <td>Dr. Uwase</td>
+      </tr>
+      <tr>
+        <td>Brave Ishimwe</td>
+        <td>Salbutamol Inhaler</td>
+        <td>2 puffs as needed</td>
+        <td>Dr. Niyonkuru</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <a href="dashboard.html" class="back-link"> Back to Dashboard</a>
+
+  <script>
+    document.getElementById('toggleFormBtn').addEventListener('click', () => {
+      const form = document.getElementById('addPrescriptionForm');
+      form.style.display = form.style.display === 'none' || form.style.display === '' ? 'flex' : 'none';
+    });
+
+    document.getElementById('addPrescriptionForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const patient = document.getElementById('patientInput').value.trim();
+      const medication = document.getElementById('medicationInput').value.trim();
+      const dosage = document.getElementById('dosageInput').value.trim();
+      const prescriber = document.getElementById('prescriberInput').value.trim();
+
+      if (!patient || !medication || !dosage || !prescriber) {
+        alert("Please fill in all fields.");
+        return;
+      }
+
+      const tableBody = document.querySelector("table tbody");
+      const newRow = document.createElement("tr");
+      newRow.innerHTML = `<td>${patient}</td><td>${medication}</td><td>${dosage}</td><td>${prescriber}</td>`;
+      newRow.classList.add('new-row');
+      tableBody.appendChild(newRow);
+
+      e.target.reset();
+      e.target.style.display = 'none';
+
+      const banner = document.getElementById('successBanner');
+      banner.textContent = "Prescription added successfully";
+      banner.classList.add('show');
+      setTimeout(() => banner.classList.remove('show'), 2000);
+    });
+
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+      const filter = this.value.toLowerCase();
+      const rows = document.querySelectorAll("table tbody tr");
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+      });
+    });
+  </script>
+</body>
+</html>

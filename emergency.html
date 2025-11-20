@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Emergency Cases</title>
+  <style>
+    body {
+      background-color: #faf5f5;
+      color: hsl(0, 0%, 3%);
+      font-family: 'Segoe UI', sans-serif;
+      padding: 2rem;
+    }
+
+    h1 {
+      color: #81c784;
+      margin-bottom: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    th, td {
+      padding: 0.75rem;
+      border-bottom: 1px solid #333;
+      text-align: left;
+    }
+
+    th {
+      color: #81c784;
+    }
+
+    td {
+      color: #000000;
+    }
+
+    a.back-link {
+      color: #81c784;
+      text-decoration: none;
+      display: inline-block;
+      margin-top: 2rem;
+    }
+
+    a.back-link:hover {
+      text-decoration: underline;
+    }
+
+    #addEmergencyForm {
+      display: none;
+      flex-direction: column;
+      margin-bottom: 1rem;
+    }
+
+    #addEmergencyForm input {
+      padding: 0.5rem;
+      width: 100%;
+      max-width: 300px;
+      margin-bottom: 1rem;
+      border-radius: 6px;
+      border: 1px solid #81c784;
+      background-color: #f8f0f0;
+      color: #0b0b0b;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    #addEmergencyForm button {
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      border: none;
+      background-color: #81c784;
+      color: #121212;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #successBanner {
+      display: none;
+      margin: 0.5rem 0 1rem;
+      padding: 0.75rem 1rem;
+      background-color: rgba(129, 199, 132, 0.12);
+      border: 1px solid #81c784;
+      color: #81c784;
+      border-radius: 8px;
+      text-align: center;
+      font-family: 'Segoe UI', sans-serif;
+      opacity: 0;
+      transition: opacity 300ms ease;
+    }
+
+    #successBanner.show {
+      display: block;
+      opacity: 1;
+    }
+
+    .new-row {
+      animation: rowPulse 1200ms ease-out;
+    }
+
+    @keyframes rowPulse {
+      0%   { background-color: rgba(129, 199, 132, 0.25); }
+      60%  { background-color: rgba(129, 199, 132, 0.10); }
+      100% { background-color: transparent; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Emergency Cases</h1>
+
+  <button id="toggleFormBtn"
+          style="margin-bottom:1rem;padding:0.5rem 1rem;border-radius:6px;border:none;background:#81c784;color:#121212;font-weight:bold;cursor:pointer;">
+     Add Emergency
+  </button>
+
+  <form id="addEmergencyForm">
+    <input type="text" id="patientInput" placeholder="Patient Name" required>
+    <input type="text" id="conditionInput" placeholder="Condition" required>
+    <input type="text" id="arrivalInput" placeholder="Arrival Time (e.g. 08:15 AM)" required>
+    <input type="text" id="statusInput" placeholder="Status" required>
+    <button type="submit">Submit</button>
+  </form>
+
+  <div id="successBanner" role="status" aria-live="polite">Emergency case added successfully</div>
+
+  <input type="text" id="searchInput" placeholder="Search emergencies..."
+         style="padding:0.5rem;width:100%;max-width:300px;margin-bottom:1rem;border-radius:6px;border:1px solid #81c784;background-color:white;color:black;">
+
+  <table>
+    <thead>
+      <tr>
+        <th>Patient</th>
+        <th>Condition</th>
+        <th>Arrival Time</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Dondada Rugero</td>
+        <td>Chest Pain</td>
+        <td>08:15 AM</td>
+        <td>Under Observation</td>
+      </tr>
+      <tr>
+        <td>Ubald Impuhwe</td>
+        <td>Severe Hypoglycemia</td>
+        <td>09:45 AM</td>
+        <td>Stabilized</td>
+      </tr>
+      <tr>
+        <td>Brave Ishimwe</td>
+        <td>Acute Asthma Attack</td>
+        <td>11:20 AM</td>
+        <td>Admitted</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <a href="dashboard.html" class="back-link"> Back to Dashboard</a>
+
+  <script>
+    document.getElementById('toggleFormBtn').addEventListener('click', () => {
+      const form = document.getElementById('addEmergencyForm');
+      form.style.display = form.style.display === 'none' || form.style.display === '' ? 'flex' : 'none';
+    });
+
+    document.getElementById('addEmergencyForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const patient = document.getElementById('patientInput').value.trim();
+      const condition = document.getElementById('conditionInput').value.trim();
+      const arrival = document.getElementById('arrivalInput').value.trim();
+      const status = document.getElementById('statusInput').value.trim();
+
+      if (!patient || !condition || !arrival || !status) {
+        alert("Please fill in all fields.");
+        return;
+      }
+
+      const tableBody = document.querySelector("table tbody");
+      const newRow = document.createElement("tr");
+      newRow.innerHTML = `<td>${patient}</td><td>${condition}</td><td>${arrival}</td><td>${status}</td>`;
+      newRow.classList.add('new-row');
+      tableBody.appendChild(newRow);
+
+      e.target.reset();
+      e.target.style.display = 'none';
+
+      const banner = document.getElementById('successBanner');
+      banner.textContent = "Emergency case added successfully";
+      banner.classList.add('show');
+      setTimeout(() => banner.classList.remove('show'), 2000);
+    });
+
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+      const filter = this.value.toLowerCase();
+      const rows = document.querySelectorAll("table tbody tr");
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+      });
+    });
+  </script>
+</body>
+</html>

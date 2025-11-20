@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Health Project - Login</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #28a745;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin-right: 15px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>Smart Health Project - Login</h2>
+    <form id="loginForm">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required>
+
+      <label for="password">Password</label>
+      <div class="password-wrapper">
+        <input type="password" id="password" name="password" required>
+        <span class="toggle-password" onclick="togglePassword()">
+          <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 24 24" width="20" fill="#555">
+            <path d="M0 0h24v24H0z" fill="none"/>
+            <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zm0 13c-3.04 0-5.5-2.46-5.5-5.5S8.96 6.5 12 6.5s5.5 2.46 5.5 5.5-2.46 5.5-5.5 5.5zm0-9c-1.93 0-3.5 1.57-3.5 3.5S10.07 15.5 12 15.5s3.5-1.57 3.5-3.5S13.93 8.5 12 8.5z"/>
+          </svg>
+        </span>
+      </div>
+
+      <div class="options">
+        <input type="checkbox" id="remember" name="remember">
+        <label for="remember">Save login info</label>
+      </div>
+      
+      <button type="submit">Login</button>
+      <div class="forgot-link">
+        <a href="/forgot-password">Forgot password?</a>
+      </div>
+    </form>
+  </div>
+  <div style="text-align: center; margin-top: 20px;">
+    <a href="SignupForm.html" class="login-button">Don't have an account? Sign up here</a>
+  </div>
+
+  <script>
+    function togglePassword() {
+      const passwordInput = document.getElementById("password");
+      const eyeIcon = document.getElementById("eyeIcon");
+      if (passwordInput.type === "password") {
+        passwordInput.type = "text";
+        eyeIcon.setAttribute("fill", "#28a745");
+      } else {
+        passwordInput.type = "password";
+        eyeIcon.setAttribute("fill", "#555");
+      }
+    }
+
+    // Add the hash function that matches the signup page
+    async function hashWithSHA256(text) {
+      const data = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // Auto-fill remembered email on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      const rememberedEmail = localStorage.getItem('rememberedEmail');
+      if (rememberedEmail) {
+        document.getElementById('email').value = rememberedEmail;
+        document.getElementById('remember').checked = true;
+      }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const email = document.getElementById('email').value.trim().toLowerCase();
+      const password = document.getElementById('password').value;
+      const remember = document.getElementById('remember').checked;
+
+      // Read users from localStorage
+      const STORAGE_KEY = 'sh_users';
+      const users = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      
+      // Find user by email
+      const user = users.find(u => u.email === email);
+      
+      if (user) {
+        // Verify password by recreating the hash
+        const combined = user.salt + password;
+        const passwordHash = await hashWithSHA256(combined);
+        
+        if (passwordHash === user.passwordHash) {
+          // Save login state and user info
+          localStorage.setItem('loggedIn', 'true');
+          localStorage.setItem('currentUser', JSON.stringify({
+            id: user.id,
+            name: user.name,
+            email: user.email
+          }));
+
+          // Save credentials if "remember me" is checked
+          if (remember) {
+            localStorage.setItem('rememberedEmail', email);
+          } else {
+            localStorage.removeItem('rememberedEmail');
+          }
+
+          // Show loading screen with fade-in
+          document.body.innerHTML = `
+            <div class="fade-in" style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:Segoe UI,sans-serif;color:#81c784;font-size:1.5rem;">
+              <div class="spinner"></div>
+              <div>Loading your SmartHealth Dashboard...</div>
+            </div>
+          `;
+
+          setTimeout(() => {
+            window.location.href = 'dashboard.html';
+          }, 1500);
+        } else {
+          alert('Invalid email or password. Please try again.');
+        }
+      } else {
+        alert('Invalid email or password. Please try again.');
+      }
+    });
+  </script>
+</body>
+</html>
