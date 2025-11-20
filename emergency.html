@@ -3,97 +3,395 @@
 <head>
   <meta charset="UTF-8">
   <title>Emergency Cases</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     body {
-      background-color: #faf5f5;
-      color: hsl(0, 0%, 3%);
+      margin: 0;
       font-family: 'Segoe UI', sans-serif;
-      padding: 2rem;
+      background-color: #f5f5f5;
+      color: #333;
     }
 
-    h1 {
+    .sidebar {
+      width: 220px;
+      background-color: white;
+      height: 100vh;
+      position: fixed;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+    }
+
+    .sidebar a {
       color: #81c784;
-      margin-bottom: 1rem;
+      text-decoration: none;
+      margin: 0.5rem 0;
+      display: flex;
+      align-items: center;
+      padding: 0.8rem;
+      border-radius: 6px;
+      transition: all 0.3s;
     }
 
-    table {
+    .sidebar a:hover {
+      background-color: #e8f5e9;
+    }
+
+    .sidebar a.active {
+      background-color: #81c784;
+      color: white;
+    }
+
+    .sidebar a i {
+      margin-right: 10px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .main {
+      margin-left: 240px;
+      padding: 2rem;
+      padding-top: 80px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 1rem 2rem;
+      background-color: white;
+      position: fixed;
+      top: 0;
+      right: 0;
+      left: 240px;
+      height: 60px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      z-index: 100;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .profile img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid #81c784;
+    }
+
+    .profile .username {
+      color: #81c784;
+      font-weight: bold;
+    }
+
+    /* ACTION BUTTONS STYLES */
+    .action-buttons {
+      display: flex;
+      gap: 15px;
+      margin: 20px 0;
+      padding: 10px 0;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background-color: #81c784;
+      color: white;
+      box-shadow: 0 2px 4px rgba(129, 199, 132, 0.3);
+    }
+
+    .btn-primary:hover {
+      background-color: #66bb6a;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(129, 199, 132, 0.4);
+    }
+
+    /* TABLE STYLES */
+    .table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 1rem;
+      margin-top: 2rem;
+      background-color: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
 
-    th, td {
-      padding: 0.75rem;
-      border-bottom: 1px solid #333;
+    .table th, .table td {
+      padding: 1rem;
+      border-bottom: 1px solid #eee;
       text-align: left;
     }
 
-    th {
+    .table th {
+      background-color: #f9f9f9;
       color: #81c784;
+      font-weight: 600;
     }
 
-    td {
-      color: #000000;
+    /* ACTION CELL STYLES */
+    .action-cell {
+      display: flex;
+      gap: 8px;
     }
 
-    a.back-link {
-      color: #81c784;
-      text-decoration: none;
-      display: inline-block;
-      margin-top: 2rem;
-    }
-
-    a.back-link:hover {
-      text-decoration: underline;
-    }
-
-    #addEmergencyForm {
-      display: none;
-      flex-direction: column;
-      margin-bottom: 1rem;
-    }
-
-    #addEmergencyForm input {
-      padding: 0.5rem;
-      width: 100%;
-      max-width: 300px;
-      margin-bottom: 1rem;
-      border-radius: 6px;
-      border: 1px solid #81c784;
-      background-color: #f8f0f0;
-      color: #0b0b0b;
-      font-family: 'Segoe UI', sans-serif;
-    }
-
-    #addEmergencyForm button {
-      padding: 0.5rem 1rem;
-      border-radius: 6px;
+    .action-btn {
+      background: none;
       border: none;
-      background-color: #81c784;
-      color: #121212;
-      font-weight: bold;
       cursor: pointer;
+      font-size: 1.1rem;
+      padding: 8px 12px;
+      border-radius: 4px;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    #successBanner {
+    .edit-btn {
+      color: #ff9800;
+      background-color: rgba(255, 152, 0, 0.1);
+    }
+
+    .edit-btn:hover {
+      background-color: rgba(255, 152, 0, 0.2);
+      transform: scale(1.1);
+    }
+
+    .delete-btn {
+      color: #f44336;
+      background-color: rgba(244, 67, 54, 0.1);
+    }
+
+    .delete-btn:hover {
+      background-color: rgba(244, 67, 54, 0.2);
+      transform: scale(1.1);
+    }
+
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      display: inline-block;
+    }
+
+    .status-critical {
+      background-color: #ffebee;
+      color: #c62828;
+    }
+
+    .status-urgent {
+      background-color: #fff3e0;
+      color: #ef6c00;
+    }
+
+    .status-stable {
+      background-color: #e8f5e8;
+      color: #2e7d32;
+    }
+
+    .status-observation {
+      background-color: #e3f2fd;
+      color: #1976d2;
+    }
+
+    /* Modal styles */
+    .modal {
       display: none;
-      margin: 0.5rem 0 1rem;
-      padding: 0.75rem 1rem;
-      background-color: rgba(129, 199, 132, 0.12);
-      border: 1px solid #81c784;
-      color: #81c784;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background-color: white;
+      padding: 2rem;
       border-radius: 8px;
-      text-align: center;
-      font-family: 'Segoe UI', sans-serif;
-      opacity: 0;
-      transition: opacity 300ms ease;
+      width: 500px;
+      max-width: 90%;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
     }
 
-    #successBanner.show {
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #eee;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      color: #81c784;
+    }
+
+    .close {
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #aaa;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .close:hover {
+      color: #000;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
       display: block;
-      opacity: 1;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: #555;
     }
 
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: #81c784;
+      box-shadow: 0 0 0 2px rgba(129, 199, 132, 0.2);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid #eee;
+    }
+
+    .btn-danger {
+      background-color: #6c757d;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background-color: #5a6268;
+    }
+
+    .no-data {
+      text-align: center;
+      padding: 3rem;
+      color: #777;
+      font-style: italic;
+      background-color: white;
+      border-radius: 8px;
+      margin-top: 1rem;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 1rem;
+    }
+
+    .stats-cards {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background-color: white;
+      padding: 1.5rem;
+      border-radius: 8px;
+      flex: 1;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .stat-card h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: #666;
+    }
+
+    .stat-card p {
+      margin: 0.5rem 0 0;
+      font-size: 2rem;
+      font-weight: bold;
+      color: #81c784;
+    }
+
+    /* Search bar */
+    .search-container {
+      margin: 20px 0;
+    }
+
+    .search-input {
+      width: 100%;
+      max-width: 400px;
+      padding: 12px 16px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #81c784;
+      box-shadow: 0 0 0 2px rgba(129, 199, 132, 0.2);
+    }
+
+    /* Spinner for loading */
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #81c784;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin-right: 15px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Animation for new rows */
     .new-row {
       animation: rowPulse 1200ms ease-out;
     }
@@ -106,101 +404,418 @@
   </style>
 </head>
 <body>
-  <h1>Emergency Cases</h1>
+  <script>
+    // Check if user is logged in
+    if (!localStorage.getItem('loggedIn')) {
+      document.body.innerHTML = `
+        <div style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:Segoe UI,sans-serif;color:#81c784;font-size:1.5rem;">
+          <div class="spinner"></div>
+          <div>Loading... Redirecting to login</div>
+        </div>
+      `;
+      
+      setTimeout(() => {
+        window.location.href = 'login.html';
+      }, 1500);
+    }
+  </script>
 
-  <button id="toggleFormBtn"
-          style="margin-bottom:1rem;padding:0.5rem 1rem;border-radius:6px;border:none;background:#81c784;color:#121212;font-weight:bold;cursor:pointer;">
-     Add Emergency
-  </button>
+  <div class="sidebar">
+    <div>
+      <h2 style="color:#81c784; margin-bottom: 2rem;">SmartHealth</h2>
+      <a href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a>
+      <a href="#"><i class="fas fa-user-injured"></i> Patients</a>
+      <a href="#"><i class="fas fa-notes-medical"></i> Medical Records</a>
+      <a href="appointments.html"><i class="fas fa-calendar-check"></i> Appointments</a>
+      <a href="prescription.html"><i class="fas fa-pills"></i> Prescriptions</a>
+      <a href="#" class="active"><i class="fas fa-ambulance"></i> Emergency</a>
+    </div>
+    <div>
+      <a href="#"><i class="fas fa-cog"></i> Settings</a>
+      <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Log out</a>
+    </div>
+  </div>
 
-  <form id="addEmergencyForm">
-    <input type="text" id="patientInput" placeholder="Patient Name" required>
-    <input type="text" id="conditionInput" placeholder="Condition" required>
-    <input type="text" id="arrivalInput" placeholder="Arrival Time (e.g. 08:15 AM)" required>
-    <input type="text" id="statusInput" placeholder="Status" required>
-    <button type="submit">Submit</button>
-  </form>
+  <div class="main">
+    <div class="topbar">
+      <div class="profile">
+        <img src="profile.jpg" alt="Profile Picture" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiM4MWM3ODQiLz4KPHBhdGggZD0iTTIwIDIyQzIyLjIwOTEgMjIgMjQgMjAuMjA5MSAyNCAxOEMyNCAxNS43OTA5IDIyLjIwOTEgMTQgMjAgMTRDMTcuNzkwOSAxNCAxNiAxNS43OTA5IDE2IDE4QzE2IDIwLjIwOTEgMTcuNzkwOSAyMiAyMCAyMloiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0yMCAyNEMxNS41ODIyIDI0IDEyIDI2LjY4MjIgMTIgMzBWMzRIMjhWMzBDMjggMjYuNjgyMiAyNC40MTc4IDI0IDIwIDI0WiIgZmlsbD0id2hpdGUiLz4KPC9zdmc+'">
+        <span class="username" id="usernameDisplay">User</span>
+      </div>
+    </div>
 
-  <div id="successBanner" role="status" aria-live="polite">Emergency case added successfully</div>
+    <h1>Emergency Cases Management</h1>
+    
+    <!-- STATS CARDS -->
+    <div class="stats-cards">
+      <div class="stat-card">
+        <h3>Total Emergencies</h3>
+        <p id="totalEmergencies">0</p>
+      </div>
+      <div class="stat-card">
+        <h3>Critical</h3>
+        <p id="criticalEmergencies">0</p>
+      </div>
+      <div class="stat-card">
+        <h3>Urgent</h3>
+        <p id="urgentEmergencies">0</p>
+      </div>
+      <div class="stat-card">
+        <h3>Stable</h3>
+        <p id="stableEmergencies">0</p>
+      </div>
+    </div>
+    
+    <!-- SEARCH BAR -->
+    <div class="search-container">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search emergencies by patient name or condition...">
+    </div>
+    
+    <!-- ADD BUTTON -->
+    <div class="action-buttons">
+      <button class="btn btn-primary" id="addEmergencyBtn">
+        <i class="fas fa-plus"></i> Add New Emergency Case
+      </button>
+    </div>
 
-  <input type="text" id="searchInput" placeholder="Search emergencies..."
-         style="padding:0.5rem;width:100%;max-width:300px;margin-bottom:1rem;border-radius:6px;border:1px solid #81c784;background-color:white;color:black;">
+    <!-- EMERGENCY CASES TABLE -->
+    <table class="table" id="emergenciesTable">
+      <thead>
+        <tr>
+          <th>Patient Name</th>
+          <th>Condition</th>
+          <th>Arrival Time</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="emergenciesBody">
+        <!-- Emergency cases will be populated dynamically -->
+      </tbody>
+    </table>
+    
+    <div id="noEmergenciesMessage" class="no-data" style="display: none;">
+      <i class="fas fa-ambulance" style="font-size: 3rem; margin-bottom: 1rem; color: #ccc;"></i>
+      <p>No emergency cases found. Click "Add New Emergency Case" to create one.</p>
+    </div>
+  </div>
 
-  <table>
-    <thead>
-      <tr>
-        <th>Patient</th>
-        <th>Condition</th>
-        <th>Arrival Time</th>
-        <th>Status</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>Dondada Rugero</td>
-        <td>Chest Pain</td>
-        <td>08:15 AM</td>
-        <td>Under Observation</td>
-      </tr>
-      <tr>
-        <td>Ubald Impuhwe</td>
-        <td>Severe Hypoglycemia</td>
-        <td>09:45 AM</td>
-        <td>Stabilized</td>
-      </tr>
-      <tr>
-        <td>Brave Ishimwe</td>
-        <td>Acute Asthma Attack</td>
-        <td>11:20 AM</td>
-        <td>Admitted</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <a href="dashboard.html" class="back-link"> Back to Dashboard</a>
+  <!-- MODAL FOR ADDING/EDITING EMERGENCY CASES -->
+  <div class="modal" id="emergencyModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add New Emergency Case</h2>
+        <button class="close">&times;</button>
+      </div>
+      <form id="emergencyForm">
+        <input type="hidden" id="emergencyId">
+        <div class="form-group">
+          <label for="patientName">Patient Name</label>
+          <input type="text" id="patientName" required placeholder="Enter patient name">
+        </div>
+        <div class="form-group">
+          <label for="condition">Condition</label>
+          <input type="text" id="condition" required placeholder="Enter medical condition">
+        </div>
+        <div class="form-group">
+          <label for="arrivalTime">Arrival Time</label>
+          <input type="datetime-local" id="arrivalTime" required>
+        </div>
+        <div class="form-group">
+          <label for="status">Status</label>
+          <select id="status" required>
+            <option value="">Select Status</option>
+            <option value="critical">Critical</option>
+            <option value="urgent">Urgent</option>
+            <option value="stable">Stable</option>
+            <option value="observation">Under Observation</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="priority">Priority Level</label>
+          <select id="priority" required>
+            <option value="">Select Priority</option>
+            <option value="1">Level 1 - Immediate</option>
+            <option value="2">Level 2 - Emergency</option>
+            <option value="3">Level 3 - Urgent</option>
+            <option value="4">Level 4 - Semi-urgent</option>
+            <option value="5">Level 5 - Non-urgent</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="notes">Notes</label>
+          <textarea id="notes" rows="3" placeholder="Additional notes about the emergency..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-danger" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn">
+            <i class="fas fa-save"></i> Save Emergency Case
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script>
-    document.getElementById('toggleFormBtn').addEventListener('click', () => {
-      const form = document.getElementById('addEmergencyForm');
-      form.style.display = form.style.display === 'none' || form.style.display === '' ? 'flex' : 'none';
-    });
+    // Data storage key
+    const EMERGENCIES_KEY = 'smarthealth_emergencies';
+    const USER_DATA_KEY = 'currentUser';
 
-    document.getElementById('addEmergencyForm').addEventListener('submit', function(e) {
-      e.preventDefault();
+    // Initialize data
+    let emergencies = JSON.parse(localStorage.getItem(EMERGENCIES_KEY)) || [];
+    let currentUser = JSON.parse(localStorage.getItem(USER_DATA_KEY)) || { name: 'User' };
 
-      const patient = document.getElementById('patientInput').value.trim();
-      const condition = document.getElementById('conditionInput').value.trim();
-      const arrival = document.getElementById('arrivalInput').value.trim();
-      const status = document.getElementById('statusInput').value.trim();
+    // DOM elements
+    const emergenciesBody = document.getElementById('emergenciesBody');
+    const noEmergenciesMessage = document.getElementById('noEmergenciesMessage');
+    const emergencyModal = document.getElementById('emergencyModal');
+    const emergencyForm = document.getElementById('emergencyForm');
+    const modalTitle = document.getElementById('modalTitle');
+    const emergencyId = document.getElementById('emergencyId');
+    const addEmergencyBtn = document.getElementById('addEmergencyBtn');
+    const closeBtn = document.querySelector('.close');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const usernameDisplay = document.getElementById('usernameDisplay');
+    const searchInput = document.getElementById('searchInput');
 
-      if (!patient || !condition || !arrival || !status) {
-        alert("Please fill in all fields.");
-        return;
+    // Update user display
+    if (currentUser.name) {
+      usernameDisplay.textContent = currentUser.name;
+    }
+
+    // Update stats
+    function updateStats() {
+      document.getElementById('totalEmergencies').textContent = emergencies.length;
+      document.getElementById('criticalEmergencies').textContent = emergencies.filter(e => 
+        e.status === 'critical'
+      ).length;
+      document.getElementById('urgentEmergencies').textContent = emergencies.filter(e => 
+        e.status === 'urgent'
+      ).length;
+      document.getElementById('stableEmergencies').textContent = emergencies.filter(e => 
+        e.status === 'stable'
+      ).length;
+    }
+
+    // Format date for display
+    function formatDateTime(dateTimeStr) {
+      const date = new Date(dateTimeStr);
+      return date.toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    // Display emergencies
+    function displayEmergencies() {
+      emergenciesBody.innerHTML = '';
+      
+      if (emergencies.length === 0) {
+        document.getElementById('emergenciesTable').style.display = 'none';
+        noEmergenciesMessage.style.display = 'block';
+      } else {
+        document.getElementById('emergenciesTable').style.display = 'table';
+        noEmergenciesMessage.style.display = 'none';
+        
+        emergencies.forEach((emergency, index) => {
+          const row = document.createElement('tr');
+          const statusClass = `status-${emergency.status}`;
+          const statusText = emergency.status.charAt(0).toUpperCase() + emergency.status.slice(1);
+          
+          row.innerHTML = `
+            <td>${emergency.patientName}</td>
+            <td>${emergency.condition}</td>
+            <td>${formatDateTime(emergency.arrivalTime)}</td>
+            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+            <td class="action-cell">
+              <button class="action-btn edit-btn" data-index="${index}" title="Edit emergency case">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button class="action-btn delete-btn" data-index="${index}" title="Delete emergency case">
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          `;
+          emergenciesBody.appendChild(row);
+        });
       }
+      
+      updateStats();
+    }
 
-      const tableBody = document.querySelector("table tbody");
-      const newRow = document.createElement("tr");
-      newRow.innerHTML = `<td>${patient}</td><td>${condition}</td><td>${arrival}</td><td>${status}</td>`;
-      newRow.classList.add('new-row');
-      tableBody.appendChild(newRow);
+    // Open modal for adding new emergency
+    function openAddModal() {
+      modalTitle.textContent = 'Add New Emergency Case';
+      emergencyForm.reset();
+      emergencyId.value = '';
+      
+      // Set default arrival time to now
+      const now = new Date();
+      const localDateTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      document.getElementById('arrivalTime').value = localDateTime;
+      
+      emergencyModal.style.display = 'flex';
+      document.getElementById('patientName').focus();
+    }
 
-      e.target.reset();
-      e.target.style.display = 'none';
+    // Open modal for editing emergency
+    function openEditModal(index) {
+      const emergency = emergencies[index];
+      modalTitle.textContent = 'Edit Emergency Case';
+      emergencyId.value = index;
+      
+      document.getElementById('patientName').value = emergency.patientName;
+      document.getElementById('condition').value = emergency.condition;
+      document.getElementById('arrivalTime').value = emergency.arrivalTime;
+      document.getElementById('status').value = emergency.status;
+      document.getElementById('priority').value = emergency.priority;
+      document.getElementById('notes').value = emergency.notes || '';
+      
+      emergencyModal.style.display = 'flex';
+      document.getElementById('patientName').focus();
+    }
 
-      const banner = document.getElementById('successBanner');
-      banner.textContent = "Emergency case added successfully";
-      banner.classList.add('show');
-      setTimeout(() => banner.classList.remove('show'), 2000);
-    });
+    // Save emergency (add or update)
+    function saveEmergency(e) {
+      e.preventDefault();
+      
+      const index = emergencyId.value;
+      const emergencyData = {
+        patientName: document.getElementById('patientName').value,
+        condition: document.getElementById('condition').value,
+        arrivalTime: document.getElementById('arrivalTime').value,
+        status: document.getElementById('status').value,
+        priority: document.getElementById('priority').value,
+        notes: document.getElementById('notes').value
+      };
+      
+      if (index === '') {
+        // Add new emergency
+        emergencies.push(emergencyData);
+      } else {
+        // Update existing emergency
+        emergencies[index] = emergencyData;
+      }
+      
+      // Save to localStorage
+      localStorage.setItem(EMERGENCIES_KEY, JSON.stringify(emergencies));
+      
+      // Update display
+      displayEmergencies();
+      
+      // Close modal
+      emergencyModal.style.display = 'none';
+      
+      // Show success message
+      alert('Emergency case saved successfully!');
+    }
 
-    document.getElementById('searchInput').addEventListener('keyup', function() {
-      const filter = this.value.toLowerCase();
-      const rows = document.querySelectorAll("table tbody tr");
+    // Delete emergency
+    function deleteEmergency(index) {
+      if (confirm('Are you sure you want to delete this emergency case?')) {
+        emergencies.splice(index, 1);
+        localStorage.setItem(EMERGENCIES_KEY, JSON.stringify(emergencies));
+        displayEmergencies();
+        alert('Emergency case deleted successfully!');
+      }
+    }
+
+    // Search functionality
+    function searchEmergencies() {
+      const filter = searchInput.value.toLowerCase();
+      const rows = document.querySelectorAll("#emergenciesBody tr");
+      
       rows.forEach(row => {
         const text = row.textContent.toLowerCase();
         row.style.display = text.includes(filter) ? "" : "none";
       });
+    }
+
+    // Event listeners
+    addEmergencyBtn.addEventListener('click', openAddModal);
+    
+    closeBtn.addEventListener('click', () => {
+      emergencyModal.style.display = 'none';
     });
+    
+    cancelBtn.addEventListener('click', () => {
+      emergencyModal.style.display = 'none';
+    });
+    
+    emergencyForm.addEventListener('submit', saveEmergency);
+    
+    searchInput.addEventListener('keyup', searchEmergencies);
+    
+    // Close modal when clicking outside
+    window.addEventListener('click', (e) => {
+      if (e.target === emergencyModal) {
+        emergencyModal.style.display = 'none';
+      }
+    });
+    
+    // Event delegation for edit and delete buttons
+    emergenciesBody.addEventListener('click', (e) => {
+      if (e.target.closest('.edit-btn')) {
+        const index = e.target.closest('.edit-btn').getAttribute('data-index');
+        openEditModal(index);
+      }
+      
+      if (e.target.closest('.delete-btn')) {
+        const index = e.target.closest('.delete-btn').getAttribute('data-index');
+        deleteEmergency(index);
+      }
+    });
+
+    // Logout functionality
+    document.getElementById('logoutBtn').addEventListener('click', function(e) {
+      e.preventDefault();
+      localStorage.removeItem('loggedIn');
+      sessionStorage.removeItem('loggedIn');
+      window.location.href = 'login.html';
+    });
+
+    // Initialize the emergencies page
+    displayEmergencies();
+    
+    // Add some sample data if empty
+    if (emergencies.length === 0) {
+      const now = new Date();
+      const sampleTime1 = new Date(now.getTime() - 2 * 60 * 60 * 1000).toISOString().slice(0, 16);
+      const sampleTime2 = new Date(now.getTime() - 1 * 60 * 60 * 1000).toISOString().slice(0, 16);
+      const sampleTime3 = new Date(now.getTime() - 30 * 60 * 1000).toISOString().slice(0, 16);
+      
+      emergencies = [
+        {
+          patientName: "Dondada Rugero",
+          condition: "Chest Pain",
+          arrivalTime: sampleTime1,
+          status: "critical",
+          priority: "1",
+          notes: "Severe chest pain, possible heart attack"
+        },
+        {
+          patientName: "Ubald Impuhwe",
+          condition: "Severe Hypoglycemia",
+          arrivalTime: sampleTime2,
+          status: "urgent",
+          priority: "2",
+          notes: "Blood sugar level critically low"
+        },
+        {
+          patientName: "Brave Ishimwe",
+          condition: "Acute Asthma Attack",
+          arrivalTime: sampleTime3,
+          status: "observation",
+          priority: "3",
+          notes: "Responding well to treatment"
+        }
+      ];
+      localStorage.setItem(EMERGENCIES_KEY, JSON.stringify(emergencies));
+      displayEmergencies();
+    }
   </script>
 </body>
 </html>
