@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Settings - SmartHealth Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f5f5f5;
+      color: #333;
+    }
+
+    .sidebar {
+      width: 220px;
+      background-color: white;
+      height: 100vh;
+      position: fixed;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+    }
+
+    .sidebar a {
+      color: #81c784;
+      text-decoration: none;
+      margin: 0.5rem 0;
+      display: flex;
+      align-items: center;
+      padding: 0.8rem;
+      border-radius: 6px;
+      transition: all 0.3s;
+    }
+
+    .sidebar a:hover {
+      background-color: #e8f5e9;
+    }
+
+    .sidebar a.active {
+      background-color: #81c784;
+      color: white;
+    }
+
+    .sidebar a i {
+      margin-right: 10px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .main {
+      margin-left: 240px;
+      padding: 2rem;
+      padding-top: 80px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 1rem 2rem;
+      background-color: white;
+      position: fixed;
+      top: 0;
+      right: 0;
+      left: 240px;
+      height: 60px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      z-index: 100;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .profile img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid #81c784;
+    }
+
+    .profile .username {
+      color: #81c784;
+      font-weight: bold;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 1rem;
+    }
+
+    h2 {
+      color: #555;
+      margin: 2rem 0 1rem 0;
+    }
+
+    /* Settings specific styles */
+    .settings-container {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .settings-nav {
+      width: 250px;
+      background-color: white;
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      height: fit-content;
+    }
+
+    .settings-nav ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .settings-nav li {
+      margin-bottom: 0.5rem;
+    }
+
+    .settings-nav a {
+      display: block;
+      padding: 0.8rem 1rem;
+      color: #555;
+      text-decoration: none;
+      border-radius: 6px;
+      transition: all 0.3s;
+    }
+
+    .settings-nav a:hover, .settings-nav a.active {
+      background-color: #e8f5e9;
+      color: #81c784;
+    }
+
+    .settings-content {
+      flex: 1;
+      background-color: white;
+      border-radius: 8px;
+      padding: 2rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .settings-section {
+      display: none;
+    }
+
+    .settings-section.active {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: #555;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: #81c784;
+      box-shadow: 0 0 0 2px rgba(129, 199, 132, 0.2);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .form-row .form-group {
+      flex: 1;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s;
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background-color: #81c784;
+      color: white;
+      box-shadow: 0 2px 4px rgba(129, 199, 132, 0.3);
+    }
+
+    .btn-primary:hover {
+      background-color: #66bb6a;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(129, 199, 132, 0.4);
+    }
+
+    .btn-danger {
+      background-color: #f44336;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background-color: #d32f2f;
+    }
+
+    .notification-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .notification-item:last-child {
+      border-bottom: none;
+    }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 24px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: #81c784;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+
+    .card {
+      background-color: white;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin-bottom: 1.5rem;
+    }
+
+    .card h3 {
+      margin: 0 0 1rem 0;
+      color: #81c784;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      top: 100px;
+      right: 30px;
+      background-color: #81c784;
+      color: white;
+      padding: 15px 25px;
+      border-radius: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 1000;
+      transform: translateX(150%);
+      transition: transform 0.3s ease;
+    }
+
+    .toast.show {
+      transform: translateX(0);
+    }
+
+    .toast.error {
+      background-color: #f44336;
+    }
+
+    /* Spinner animation */
+    .spinner {
+      border: 6px solid #f3f3f3;
+      border-top: 6px solid #81c784;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin-right: 15px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .password-strength {
+      margin-top: 5px;
+      height: 4px;
+      border-radius: 2px;
+      background-color: #eee;
+      overflow: hidden;
+    }
+
+    .password-strength-bar {
+      height: 100%;
+      transition: all 0.3s;
+    }
+
+    .weak { background-color: #f44336; width: 25%; }
+    .medium { background-color: #ff9800; width: 50%; }
+    .strong { background-color: #4caf50; width: 75%; }
+    .very-strong { background-color: #81c784; width: 100%; }
+
+    .save-indicator {
+      display: inline-block;
+      margin-left: 10px;
+      color: #81c784;
+      font-size: 0.9em;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .save-indicator.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <script>
+    // Check authentication first
+    if (!localStorage.getItem('loggedIn')) {
+      document.body.innerHTML = `
+        <div style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:Segoe UI,sans-serif;color:#81c784;font-size:1.5rem;">
+          <div class="spinner"></div>
+          <div>Loading... Redirecting to login</div>
+        </div>
+      `;
+      
+      setTimeout(() => {
+        window.location.href = 'login.html';
+      }, 1500);
+    }
+  </script>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <div class="sidebar">
+    <div>
+      <h2 style="color:#81c784; margin-bottom: 2rem;">SmartHealth</h2>
+      <a href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a>
+      <a href="#"><i class="fas fa-user-injured"></i> Patients</a>
+      <a href="#"><i class="fas fa-notes-medical"></i> Medical Records</a>
+      <a href="#"><i class="fas fa-calendar-check"></i> Appointments</a>
+      <a href="#"><i class="fas fa-pills"></i> Prescriptions</a>
+      <a href="#"><i class="fas fa-user-md"></i> Clinicians</a>
+    </div>
+    <div>
+      <a href="#" class="active"><i class="fas fa-user-cog"></i> Settings</a>
+      <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Log out</a>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="profile">
+        <img src="profile.jpg" alt="Profile Picture" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiM4MWM3ODQiLz4KPHBhdGggZD0iTTIwIDIyQzIyLjIwOTEgMjIgMjQgMjAuMjA5MSAyNCAxOEMyNCAxNS43OTA5IDIyLjIwOTEgMTQgMjAgMTRDMTcuNzkwOSAxNCAxNiAxNS43OTA5IDE2IDE4QzE2IDIwLjIwOTEgMTcuNzkwOSAyMiAyMCAyMloiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0yMCAyNEMxNS41ODIyIDI0IDEyIDI2LjY4MjIgMTIgMzBWMzRIMjhWMzBDMjggMjYuNjgyMiAyNC40MTc4IDI0IDIwIDI0WiIgZmlsbD0id2hpdGUiLz4KPC9zdmc+'">
+        <span class="username" id="usernameDisplay">User</span>
+      </div>
+    </div>
+
+    <h1>Settings</h1>
+    
+    <div class="settings-container">
+      <div class="settings-nav">
+        <ul>
+          <li><a href="#profile" class="active">Profile Settings</a></li>
+          <li><a href="#notifications">Notifications</a></li>
+          <li><a href="#security">Security</a></li>
+          <li><a href="#preferences">Preferences</a></li>
+          <li><a href="#system">System Settings</a></li>
+        </ul>
+      </div>
+      
+      <div class="settings-content">
+        <!-- Profile Settings -->
+        <div id="profile" class="settings-section active">
+          <h2>Profile Settings <span class="save-indicator" id="profileSaveIndicator">✓ Saved</span></h2>
+          <div class="card">
+            <form id="profileForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="firstName">First Name</label>
+                  <input type="text" id="firstName" required>
+                </div>
+                <div class="form-group">
+                  <label for="lastName">Last Name</label>
+                  <input type="text" id="lastName" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" required>
+              </div>
+              <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone">
+              </div>
+              <div class="form-group">
+                <label for="specialty">Medical Specialty</label>
+                <select id="specialty">
+                  <option value="general">General Practitioner</option>
+                  <option value="cardiology">Cardiologist</option>
+                  <option value="neurology">Neurologist</option>
+                  <option value="pediatrics">Pediatrician</option>
+                  <option value="surgery">Surgeon</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="bio">Bio</label>
+                <textarea id="bio" rows="4" placeholder="Tell us about yourself..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Save Profile
+              </button>
+            </form>
+          </div>
+        </div>
+        
+        <!-- Notifications -->
+        <div id="notifications" class="settings-section">
+          <h2>Notification Preferences <span class="save-indicator" id="notificationsSaveIndicator">✓ Saved</span></h2>
+          <div class="card">
+            <h3>Email Notifications</h3>
+            <div class="notification-item">
+              <div>
+                <strong>New Patient Registration</strong>
+                <p>Get notified when a new patient registers</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="notifyNewPatient" data-setting="notifyNewPatient">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="notification-item">
+              <div>
+                <strong>Appointment Reminders</strong>
+                <p>Receive reminders for upcoming appointments</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="notifyAppointments" data-setting="notifyAppointments">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="notification-item">
+              <div>
+                <strong>Lab Results</strong>
+                <p>Get notified when lab results are available</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="notifyLabResults" data-setting="notifyLabResults">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+          
+          <div class="card">
+            <h3>In-App Notifications</h3>
+            <div class="notification-item">
+              <div>
+                <strong>Emergency Alerts</strong>
+                <p>Receive alerts for emergency cases</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="notifyEmergency" data-setting="notifyEmergency">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="notification-item">
+              <div>
+                <strong>System Updates</strong>
+                <p>Get notified about system maintenance and updates</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="notifySystem" data-setting="notifySystem">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Security -->
+        <div id="security" class="settings-section">
+          <h2>Security Settings <span class="save-indicator" id="securitySaveIndicator">✓ Saved</span></h2>
+          <div class="card">
+            <h3>Change Password</h3>
+            <form id="passwordForm">
+              <div class="form-group">
+                <label for="currentPassword">Current Password</label>
+                <input type="password" id="currentPassword" required>
+              </div>
+              <div class="form-group">
+                <label for="newPassword">New Password</label>
+                <input type="password" id="newPassword" required>
+                <div class="password-strength">
+                  <div class="password-strength-bar" id="passwordStrength"></div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="confirmPassword">Confirm New Password</label>
+                <input type="password" id="confirmPassword" required>
+              </div>
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-key"></i> Change Password
+              </button>
+            </form>
+          </div>
+          
+          <div class="card">
+            <h3>Two-Factor Authentication</h3>
+            <p>Add an extra layer of security to your account</p>
+            <div class="notification-item">
+              <div>
+                <strong>Enable Two-Factor Authentication</strong>
+                <p>Require a verification code in addition to your password</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="twoFactor" data-setting="twoFactor">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+          
+          <div class="card">
+            <h3>Login History</h3>
+            <p>Recent account activity</p>
+            <table style="width: 100%; border-collapse: collapse;">
+              <thead>
+                <tr style="border-bottom: 1px solid #eee;">
+                  <th style="text-align: left; padding: 8px 0;">Date & Time</th>
+                  <th style="text-align: left; padding: 8px 0;">Device</th>
+                  <th style="text-align: left; padding: 8px 0;">Location</th>
+                </tr>
+              </thead>
+              <tbody id="loginHistory">
+                <!-- Login history will be populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- Preferences -->
+        <div id="preferences" class="settings-section">
+          <h2>Preferences <span class="save-indicator" id="preferencesSaveIndicator">✓ Saved</span></h2>
+          <div class="card">
+            <h3>Language & Region</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="language">Language</label>
+                <select id="language" data-setting="language">
+                  <option value="en">English</option>
+                  <option value="es">Spanish</option>
+                  <option value="fr">French</option>
+                  <option value="de">German</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="timezone">Time Zone</label>
+                <select id="timezone" data-setting="timezone">
+                  <option value="et">Eastern Time (ET)</option>
+                  <option value="ct">Central Time (CT)</option>
+                  <option value="mt">Mountain Time (MT)</option>
+                  <option value="pt">Pacific Time (PT)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="dateFormat">Date Format</label>
+              <select id="dateFormat" data-setting="dateFormat">
+                <option value="mm/dd/yyyy">MM/DD/YYYY</option>
+                <option value="dd/mm/yyyy">DD/MM/YYYY</option>
+                <option value="yyyy-mm-dd">YYYY-MM-DD</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="card">
+            <h3>Display Settings</h3>
+            <div class="form-group">
+              <label for="theme">Theme</label>
+              <select id="theme" data-setting="theme">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="auto">Auto (System)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="density">Display Density</label>
+              <select id="density" data-setting="density">
+                <option value="comfortable">Comfortable</option>
+                <option value="compact">Compact</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        
+        <!-- System Settings -->
+        <div id="system" class="settings-section">
+          <h2>System Settings <span class="save-indicator" id="systemSaveIndicator">✓ Saved</span></h2>
+          <div class="card">
+            <h3>Data Management</h3>
+            <div class="form-group">
+              <label for="autoBackup">Automatic Backup</label>
+              <select id="autoBackup" data-setting="autoBackup">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+                <option value="never">Never</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="dataRetention">Data Retention Period</label>
+              <select id="dataRetention" data-setting="dataRetention">
+                <option value="1">1 Year</option>
+                <option value="3">3 Years</option>
+                <option value="5">5 Years</option>
+                <option value="10">10 Years</option>
+                <option value="indefinite">Indefinitely</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="card">
+            <h3>API & Integrations</h3>
+            <div class="notification-item">
+              <div>
+                <strong>Enable API Access</strong>
+                <p>Allow third-party applications to connect to your data</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="apiAccess" data-setting="apiAccess">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="form-group">
+              <label for="apiKey">API Key</label>
+              <input type="text" id="apiKey" readonly>
+              <button type="button" class="btn" id="regenerateApiKey" style="margin-top: 10px;">
+                <i class="fas fa-redo"></i> Regenerate Key
+              </button>
+            </div>
+          </div>
+          
+          <div class="card">
+            <h3>Danger Zone</h3>
+            <p>Permanently delete your account and all associated data</p>
+            <button class="btn btn-danger" id="deleteAccount">
+              <i class="fas fa-trash"></i> Delete Account
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Data storage keys - Using the same keys as dashboard for consistency
+    const USER_DATA_KEY = 'currentUser';
+    const USER_SETTINGS_KEY = 'userSettings';
+    const LOGIN_HISTORY_KEY = 'loginHistory';
+    const API_KEY_KEY = 'userApiKey';
+
+    // Global variables to hold current data
+    let currentUser = null;
+    let userSettings = null;
+    let loginHistory = null;
+
+    // DOM elements
+    const usernameDisplay = document.getElementById('usernameDisplay');
+    const settingsNavLinks = document.querySelectorAll('.settings-nav a');
+    const settingsSections = document.querySelectorAll('.settings-section');
+    const toast = document.getElementById('toast');
+
+    // Initialize all data from localStorage
+    function initializeData() {
+      // Load user data with proper fallbacks
+      currentUser = JSON.parse(localStorage.getItem(USER_DATA_KEY)) || {
+        firstName: 'John',
+        lastName: 'Doe',
+        name: 'John Doe',
+        email: 'john.doe@example.com',
+        phone: '+1 (555) 123-4567',
+        specialty: 'cardiology',
+        bio: 'Experienced cardiologist with 10+ years in patient care and medical research.'
+      };
+
+      // Load user settings with proper fallbacks
+      userSettings = JSON.parse(localStorage.getItem(USER_SETTINGS_KEY)) || {
+        // Notifications
+        notifyNewPatient: true,
+        notifyAppointments: true,
+        notifyLabResults: false,
+        notifyEmergency: true,
+        notifySystem: false,
+        twoFactor: false,
+        apiAccess: false,
+        
+        // Preferences
+        language: 'en',
+        timezone: 'et',
+        dateFormat: 'mm/dd/yyyy',
+        theme: 'light',
+        density: 'comfortable',
+        
+        // System
+        autoBackup: 'daily',
+        dataRetention: '3'
+      };
+
+      // Load login history
+      loginHistory = JSON.parse(localStorage.getItem(LOGIN_HISTORY_KEY)) || [
+        { date: 'Nov 15, 2025 09:23 AM', device: 'Chrome on Windows', location: 'New York, USA' },
+        { date: 'Nov 14, 2025 02:45 PM', device: 'Safari on iPhone', location: 'New York, USA' },
+        { date: 'Nov 13, 2025 11:30 AM', device: 'Chrome on Windows', location: 'New York, USA' }
+      ];
+
+      // Initialize API key if not exists
+      if (!localStorage.getItem(API_KEY_KEY)) {
+        const newApiKey = 'sk_' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+        localStorage.setItem(API_KEY_KEY, newApiKey);
+      }
+
+      // Save initial data back to localStorage to ensure consistency
+      saveAllData();
+    }
+
+    // Save all data to localStorage
+    function saveAllData() {
+      localStorage.setItem(USER_DATA_KEY, JSON.stringify(currentUser));
+      localStorage.setItem(USER_SETTINGS_KEY, JSON.stringify(userSettings));
+      localStorage.setItem(LOGIN_HISTORY_KEY, JSON.stringify(loginHistory));
+    }
+
+    // Save user data only
+    function saveUserData() {
+      localStorage.setItem(USER_DATA_KEY, JSON.stringify(currentUser));
+    }
+
+    // Save settings only
+    function saveSettings() {
+      localStorage.setItem(USER_SETTINGS_KEY, JSON.stringify(userSettings));
+    }
+
+    // Save login history only
+    function saveLoginHistory() {
+      localStorage.setItem(LOGIN_HISTORY_KEY, JSON.stringify(loginHistory));
+    }
+
+    // Initialize the page
+    function initializePage() {
+      initializeData();
+      
+      // Update user display
+      usernameDisplay.textContent = currentUser.name;
+
+      // Load all data into forms
+      loadUserData();
+      loadSettings();
+      loadLoginHistory();
+      loadApiKey();
+      
+      // Add current login to history
+      addCurrentLogin();
+    }
+
+    // Load user data into profile form
+    function loadUserData() {
+      document.getElementById('firstName').value = currentUser.firstName || '';
+      document.getElementById('lastName').value = currentUser.lastName || '';
+      document.getElementById('email').value = currentUser.email || '';
+      document.getElementById('phone').value = currentUser.phone || '';
+      document.getElementById('specialty').value = currentUser.specialty || 'general';
+      document.getElementById('bio').value = currentUser.bio || '';
+    }
+
+    // Load settings into forms
+    function loadSettings() {
+      // Notifications
+      document.getElementById('notifyNewPatient').checked = userSettings.notifyNewPatient;
+      document.getElementById('notifyAppointments').checked = userSettings.notifyAppointments;
+      document.getElementById('notifyLabResults').checked = userSettings.notifyLabResults;
+      document.getElementById('notifyEmergency').checked = userSettings.notifyEmergency;
+      document.getElementById('notifySystem').checked = userSettings.notifySystem;
+      document.getElementById('twoFactor').checked = userSettings.twoFactor;
+      document.getElementById('apiAccess').checked = userSettings.apiAccess;
+      
+      // Preferences
+      document.getElementById('language').value = userSettings.language;
+      document.getElementById('timezone').value = userSettings.timezone;
+      document.getElementById('dateFormat').value = userSettings.dateFormat;
+      document.getElementById('theme').value = userSettings.theme;
+      document.getElementById('density').value = userSettings.density;
+      
+      // System
+      document.getElementById('autoBackup').value = userSettings.autoBackup;
+      document.getElementById('dataRetention').value = userSettings.dataRetention;
+    }
+
+    // Load login history
+    function loadLoginHistory() {
+      const loginHistoryBody = document.getElementById('loginHistory');
+      loginHistoryBody.innerHTML = '';
+      
+      loginHistory.forEach(login => {
+        const row = document.createElement('tr');
+        row.style.borderBottom = '1px solid #eee';
+        row.innerHTML = `
+          <td style="padding: 8px 0;">${login.date}</td>
+          <td style="padding: 8px 0;">${login.device}</td>
+          <td style="padding: 8px 0;">${login.location}</td>
+        `;
+        loginHistoryBody.appendChild(row);
+      });
+    }
+
+    // Load API key
+    function loadApiKey() {
+      document.getElementById('apiKey').value = localStorage.getItem(API_KEY_KEY) || '';
+    }
+
+    // Add current login to history
+    function addCurrentLogin() {
+      const now = new Date();
+      const currentLogin = {
+        date: now.toLocaleDateString('en-US', { 
+          month: 'short', 
+          day: 'numeric', 
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        }),
+        device: navigator.userAgent.includes('Chrome') ? 'Chrome on ' + (navigator.userAgent.includes('Windows') ? 'Windows' : 'Mac') : 
+               navigator.userAgent.includes('Safari') ? 'Safari on ' + (navigator.userAgent.includes('iPhone') ? 'iPhone' : 'Mac') : 
+               'Unknown Device',
+        location: 'Current Location'
+      };
+      
+      // Add to beginning of array if not already there
+      if (loginHistory.length === 0 || loginHistory[0].date !== currentLogin.date) {
+        loginHistory.unshift(currentLogin);
+        // Keep only last 10 logins
+        while (loginHistory.length > 10) {
+          loginHistory.pop();
+        }
+        saveLoginHistory();
+        loadLoginHistory();
+      }
+    }
+
+    // Show toast notification
+    function showToast(message, isError = false) {
+      toast.textContent = message;
+      toast.className = 'toast' + (isError ? ' error' : '');
+      toast.classList.add('show');
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Show save indicator
+    function showSaveIndicator(section) {
+      const indicator = document.getElementById(section + 'SaveIndicator');
+      indicator.classList.add('show');
+      setTimeout(() => {
+        indicator.classList.remove('show');
+      }, 2000);
+    }
+
+    // Check password strength
+    function checkPasswordStrength(password) {
+      let strength = 0;
+      const strengthBar = document.getElementById('passwordStrength');
+      
+      if (password.length >= 8) strength++;
+      if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+      if (password.match(/\d/)) strength++;
+      if (password.match(/[^a-zA-Z\d]/)) strength++;
+      
+      strengthBar.className = 'password-strength-bar';
+      if (password.length === 0) {
+        strengthBar.style.width = '0';
+      } else if (strength === 1) {
+        strengthBar.className += ' weak';
+      } else if (strength === 2) {
+        strengthBar.className += ' medium';
+      } else if (strength === 3) {
+        strengthBar.className += ' strong';
+      } else if (strength === 4) {
+        strengthBar.className += ' very-strong';
+      }
+    }
+
+    // Settings navigation
+    settingsNavLinks.forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // Remove active class from all links
+        settingsNavLinks.forEach(l => l.classList.remove('active'));
+        
+        // Add active class to clicked link
+        this.classList.add('active');
+        
+        // Hide all sections
+        settingsSections.forEach(section => section.classList.remove('active'));
+        
+        // Show the selected section
+        const targetId = this.getAttribute('href').substring(1);
+        document.getElementById(targetId).classList.add('active');
+      });
+    });
+
+    // Profile form submission
+    document.getElementById('profileForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      // Update user data
+      currentUser.firstName = document.getElementById('firstName').value;
+      currentUser.lastName = document.getElementById('lastName').value;
+      currentUser.name = `${currentUser.firstName} ${currentUser.lastName}`;
+      currentUser.email = document.getElementById('email').value;
+      currentUser.phone = document.getElementById('phone').value;
+      currentUser.specialty = document.getElementById('specialty').value;
+      currentUser.bio = document.getElementById('bio').value;
+      
+      // Save to localStorage
+      saveUserData();
+      
+      // Update display
+      usernameDisplay.textContent = currentUser.name;
+      
+      showToast('Profile updated successfully!');
+      showSaveIndicator('profile');
+    });
+
+    // Password form submission
+    document.getElementById('passwordForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const currentPassword = document.getElementById('currentPassword').value;
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      
+      // Basic validation
+      if (newPassword !== confirmPassword) {
+        showToast('New passwords do not match!', true);
+        return;
+      }
+      
+      if (newPassword.length < 8) {
+        showToast('Password must be at least 8 characters long!', true);
+        return;
+      }
+      
+      // Save password (in real app, this would be hashed and sent to server)
+      currentUser.password = newPassword;
+      saveUserData();
+      
+      // Clear form
+      document.getElementById('passwordForm').reset();
+      document.getElementById('passwordStrength').style.width = '0';
+      
+      showToast('Password changed successfully!');
+      showSaveIndicator('security');
+    });
+
+    // Password strength indicator
+    document.getElementById('newPassword').addEventListener('input', function() {
+      checkPasswordStrength(this.value);
+    });
+
+    // Save settings when toggles/selects change (REAL-TIME SAVING)
+    document.querySelectorAll('input[type="checkbox"][data-setting], select[data-setting]').forEach(element => {
+      element.addEventListener('change', function() {
+        const setting = this.getAttribute('data-setting');
+        const value = this.type === 'checkbox' ? this.checked : this.value;
+        
+        // Update the setting in memory
+        userSettings[setting] = value;
+        
+        // Immediately save to localStorage
+        saveSettings();
+        
+        // Show appropriate save indicator based on section
+        const section = this.closest('.settings-section').id;
+        showSaveIndicator(section);
+        
+        showToast('Setting updated and saved!');
+      });
+    });
+
+    // Regenerate API key
+    document.getElementById('regenerateApiKey').addEventListener('click', function() {
+      const newApiKey = 'sk_' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+      document.getElementById('apiKey').value = newApiKey;
+      localStorage.setItem(API_KEY_KEY, newApiKey);
+      showToast('API key regenerated!');
+      showSaveIndicator('system');
+    });
+
+    // Delete account
+    document.getElementById('deleteAccount').addEventListener('click', function() {
+      if (confirm('Are you sure you want to delete your account? This action cannot be undone and all your data will be permanently lost.')) {
+        if (confirm('This is your final warning. All your medical records, patient data, and account information will be permanently deleted. Type "DELETE" to confirm.')) {
+          const userInput = prompt('Please type "DELETE" to confirm account deletion:');
+          if (userInput === 'DELETE') {
+            // Clear all user data
+            localStorage.removeItem(USER_DATA_KEY);
+            localStorage.removeItem(USER_SETTINGS_KEY);
+            localStorage.removeItem(LOGIN_HISTORY_KEY);
+            localStorage.removeItem(API_KEY_KEY);
+            localStorage.removeItem('smarthealth_medical_records');
+            localStorage.removeItem('loggedIn');
+            
+            showToast('Account deleted successfully. Redirecting to login...');
+            setTimeout(() => {
+              window.location.href = 'login.html';
+            }, 2000);
+          } else {
+            showToast('Account deletion cancelled.', true);
+          }
+        }
+      }
+    });
+
+    // Logout functionality
+    document.getElementById('logoutBtn').addEventListener('click', function(e) {
+      e.preventDefault();
+      // Don't remove user data - only remove the login flag
+      localStorage.removeItem('loggedIn');
+      sessionStorage.removeItem('loggedIn');
+      window.location.href = 'login.html';
+    });
+
+    // Initialize the page when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+      initializePage();
+    });
+
+    // Also save data when page is about to unload (extra safety)
+    window.addEventListener('beforeunload', function() {
+      saveAllData();
+    });
+  </script>
+  <!-- In settings.html, replace the entire JavaScript section with this: -->
+
+<script>
+  // Data storage keys
+  const CURRENT_USER_KEY = 'currentUser';
+  const LOGGED_IN_KEY = 'loggedIn';
+  
+  // Global variables to hold current data
+  let currentUser = null;
+  let userSettings = null;
+  let loginHistory = null;
+
+  // Get user-specific storage keys
+  function getUserSettingsKey() {
+    return 'userSettings_' + (currentUser?.email || 'default');
+  }
+
+  function getLoginHistoryKey() {
+    return 'loginHistory_' + (currentUser?.email || 'default');
+  }
+
+  function getApiKeyKey() {
+    return 'userApiKey_' + (currentUser?.email || 'default');
+  }
+
+  // Initialize all data from localStorage
+  function initializeData() {
+    // Check if user is logged in
+    if (!localStorage.getItem(LOGGED_IN_KEY)) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    // Load current user
+    currentUser = JSON.parse(localStorage.getItem(CURRENT_USER_KEY));
+    
+    if (!currentUser) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    // Load user settings using email-based key
+    const userSettingsKey = getUserSettingsKey();
+    userSettings = JSON.parse(localStorage.getItem(userSettingsKey)) || {
+      // Default settings if none exist
+      notifyNewPatient: true,
+      notifyAppointments: true,
+      notifyLabResults: false,
+      notifyEmergency: true,
+      notifySystem: false,
+      twoFactor: false,
+      apiAccess: false,
+      language: 'en',
+      timezone: 'et',
+      dateFormat: 'mm/dd/yyyy',
+      theme: 'light',
+      density: 'comfortable',
+      autoBackup: 'daily',
+      dataRetention: '3'
+    };
+
+    // Load login history using email-based key
+    const loginHistoryKey = getLoginHistoryKey();
+    loginHistory = JSON.parse(localStorage.getItem(loginHistoryKey)) || [
+      { date: 'Nov 15, 2025 09:23 AM', device: 'Chrome on Windows', location: 'New York, USA' },
+      { date: 'Nov 14, 2025 02:45 PM', device: 'Safari on iPhone', location: 'New York, USA' },
+      { date: 'Nov 13, 2025 11:30 AM', device: 'Chrome on Windows', location: 'New York, USA' }
+    ];
+
+    // Initialize API key if not exists
+    const apiKeyKey = getApiKeyKey();
+    if (!localStorage.getItem(apiKeyKey)) {
+      const newApiKey = 'sk_' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+      localStorage.setItem(apiKeyKey, newApiKey);
+    }
+
+    // Save initial data back to localStorage to ensure consistency
+    saveAllData();
+  }
+
+  // Save all data to localStorage
+  function saveAllData() {
+    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(currentUser));
+    
+    const userSettingsKey = getUserSettingsKey();
+    localStorage.setItem(userSettingsKey, JSON.stringify(userSettings));
+    
+    const loginHistoryKey = getLoginHistoryKey();
+    localStorage.setItem(loginHistoryKey, JSON.stringify(loginHistory));
+  }
+
+  // Save user data only
+  function saveUserData() {
+    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(currentUser));
+  }
+
+  // Save settings only
+  function saveSettings() {
+    const userSettingsKey = getUserSettingsKey();
+    localStorage.setItem(userSettingsKey, JSON.stringify(userSettings));
+  }
+
+  // Save login history only
+  function saveLoginHistory() {
+    const loginHistoryKey = getLoginHistoryKey();
+    localStorage.setItem(loginHistoryKey, JSON.stringify(loginHistory));
+  }
+
+  // Load API key
+  function loadApiKey() {
+    const apiKeyKey = getApiKeyKey();
+    document.getElementById('apiKey').value = localStorage.getItem(apiKeyKey) || '';
+  }
+
+  // The rest of your settings.html JavaScript remains the same...
+  // [Keep all the other functions like initializePage, loadUserData, etc.]
+</script>
+<!-- In settings.html, update the profile form submission to: -->
+
+<script>
+  // Profile form submission
+  document.getElementById('profileForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Update user data
+    currentUser.firstName = document.getElementById('firstName').value;
+    currentUser.lastName = document.getElementById('lastName').value;
+    currentUser.name = `${currentUser.firstName} ${currentUser.lastName}`;
+    currentUser.email = document.getElementById('email').value;
+    currentUser.phone = document.getElementById('phone').value;
+    currentUser.specialty = document.getElementById('specialty').value;
+    currentUser.bio = document.getElementById('bio').value;
+    
+    // Save to localStorage
+    saveUserData();
+    
+    // Update display
+    usernameDisplay.textContent = currentUser.name;
+    
+    // Force a storage event to notify other tabs (like dashboard)
+    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(currentUser));
+    
+    showToast('Profile updated successfully!');
+    showSaveIndicator('profile');
+    
+    // Small delay then redirect to dashboard to see changes
+    setTimeout(() => {
+      window.location.href = 'dashboard.html';
+    }, 1000);
+  });
+</script>
+
+</body>
+</html>

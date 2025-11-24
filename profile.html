@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Smart Health – Profile</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      background: #ffffff;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      margin: 0;
+      color: #333;
+    }
+    .page {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 24px 60px;
+      display: grid;
+      gap: 24px;
+      grid-template-columns: 320px 1fr;
+    }
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+    .profile-header { text-align: center; }
+    .avatar-wrapper {
+      width: 140px; height: 140px; border-radius: 50%;
+      margin: 0 auto 16px; overflow: hidden;
+      border: 4px solid rgba(129,199,132,0.3);
+    }
+    .avatar-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+    .status-chip {
+      display: inline-block; padding: 4px 14px; border-radius: 999px;
+      font-size: 13px; background: #e8f5e9; color: #28a745; margin-top: 6px;
+      font-weight: 600;
+    }
+    .card h1, .card h2, .card h3 {
+      color: #222; margin-bottom: 18px; font-weight: 600;
+    }
+    .card p { color: #666; line-height: 1.5; }
+    .form-grid { display: grid; gap: 18px; }
+    label {
+      display: block; font-size: 14px; margin-bottom: 6px;
+      color: #555; font-weight: 600;
+    }
+    input, select, textarea {
+      width: 100%; border: 1px solid #ccd4db; border-radius: 12px;
+      padding: 12px 14px; font-size: 15px; background: #f9fbfc; color: #222;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #81c784; box-shadow: 0 0 0 3px rgba(129,199,132,0.25);
+      outline: none; background: #fff;
+    }
+    textarea { resize: vertical; min-height: 100px; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+    button {
+      border: none; border-radius: 12px; padding: 12px 18px;
+      font-size: 15px; cursor: pointer; font-weight: 600;
+    }
+    button.primary {
+      background: #81c784; color: #fff; box-shadow: 0 10px 20px rgba(40,167,69,0.25);
+      transition: transform 0.15s;
+    }
+    button.primary:hover { transform: translateY(-1px); background: #529655; }
+    button.secondary {
+      background: #81c784; color: #333; border: 1px solid #dfe3e8;
+    }
+    .switch {
+      display: flex; align-items: center; gap: 10px; font-size: 15px;
+      color: #444; margin-bottom: 10px;
+    }
+    .switch input { width: auto; accent-color: #28a745; }
+    @media (max-width: 960px) { .page { grid-template-columns: 1fr; } }
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: #333; color: #fff;
+      padding: 12px 18px; border-radius: 10px; opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <aside class="card profile-header">
+      <div class="avatar-wrapper">
+        <img id="profileAvatar" src="stereo (1).jpg" alt="User avatar" />
+      </div>
+      <h1 id="profileNameHeading">Jean-Luc Picard</h1>
+      <div class="status-chip">Verified patient</div>
+      <p id="memberInfo">
+        Member since Jan 2023<br />
+        Smart Health ID: SH-42851
+      </p>
+      <div class="actions" style="justify-content:center;">
+        <button type="button" class="secondary" id="avatarBtn">
+          <i class="fas fa-upload" style="margin-right:6px;"></i>Upload new avatar
+        </button>
+        <input id="avatar-upload" type="file" accept="image/*" style="display:none" />
+        <button type="button" class="secondary">Download data</button>
+      </div>
+    </aside>
+
+    <main class="card">
+      <h2>Profile Settings</h2>
+      <form class="form-grid" id="profileForm">
+        <section>
+          <label for="fullName">Full name</label>
+          <input id="fullName" name="fullName" type="text" required />
+        </section>
+        <section>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" required />
+        </section>
+        <section>
+          <label for="phone">Phone</label>
+          <input id="phone" name="phone" type="tel" placeholder="+1 555 123 4567" />
+        </section>
+        <section>
+          <label for="dob">Date of birth</label>
+          <input id="dob" name="dob" type="date" />
+        </section>
+        <section>
+          <label for="gender">Gender identity</label>
+          <select id="gender" name="gender">
+            <option value="">Select</option>
+            <option>Cisgender</option>
+            <option>Transgender</option>
+            <option>Non-binary</option>
+            <option>Prefer not to say</option>
+          </select>
+        </section>
+        <section>
+          <label for="bio">About you</label>
+          <textarea id="bio" name="bio" placeholder="Share allergies, chronic conditions, or preferences for your clinicians."></textarea>
+        </section>
+
+        <hr style="border:none; border-top:1px solid #eff1f5;" />
+
+        <section>
+          <h3 style="margin-top:0;">Security</h3>
+          <label for="currentPass">Current password</label>
+          <input id="currentPass" type="password" autocomplete="current-password" />
+          <label for="newPass">New password</label>
+          <input id="newPass" type="password" autocomplete="new-password" />
+          <label for="confirmPass">Confirm new password</label>
+          <input id="confirmPass" type="password" autocomplete="new-password" />
+        </section>
+
+        <section>
+          <h3>Preferences</h3>
+          <label class="switch">
+            <input type="checkbox" id="pref-reminders" checked />
+            Email reminders for upcoming appointments
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="pref-sharing" />
+            Share anonymized data for research
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="pref-2fa" checked />
+            Enable two-factor authentication
+          </label>
+        </section>
+
+        <div class="actions">
+          <button type="button" class="primary" id="saveBtn">Save changes</button>
+          <button type="button" class="secondary" id="cancelBtn">Cancel</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">Saved!</div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" defer></script>
+  <script>
+    const STORAGE_KEY = 'currentUser';
+    const form = document.getElementById('profileForm');
+    const saveBtn = document.getElementById('saveBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const toast = document.getElementById('toast');
+    const profileNameHeading = document.getElementById('profileNameHeading');
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function getUserFromStorage() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+        fullName: 'Jean-Luc Picard',
+        email: 'jl.picard@starfleet.ufp',
+        phone: '',
+        dob: '',
+        gender: '',
+        bio: '',
+        preferences: {
+          reminders: true,
+          sharing: false,
+          twoFactor: true
+        }
+      };
+    }
+
+    function populateForm() {
+      const data = getUserFromStorage();
+      form.fullName.value = data.fullName || '';
+      form.email.value = data.email || '';
+      form.phone.value = data.phone || '';
+      form.dob.value = data.dob || '';
+      form.gender.value = data.gender || '';
+      form.bio.value = data.bio || '';
+      document.getElementById('pref-reminders').checked = data.preferences?.reminders ?? true;
+      document.getElementById('pref-sharing').checked = data.preferences?.sharing ?? false;
+      document.getElementById('pref-2fa').checked = data.preferences?.twoFactor ?? true;
+      profileNameHeading.textContent = data.fullName || 'Profile';
+    }
+
+    function saveProfile() {
+      const payload = {
+        fullName: form.fullName.value.trim(),
+        email: form.email.value.trim(),
+        phone: form.phone.value.trim(),
+        dob: form.dob.value,
+        gender: form.gender.value,
+        bio: form.bio.value.trim(),
+        preferences: {
+          reminders: document.getElementById('pref-reminders').checked,
+          sharing: document.getElementById('pref-sharing').checked,
+          twoFactor: document.getElementById('pref-2fa').checked
+        }
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      profileNameHeading.textContent = payload.fullName || 'Profile';
+      showToast('Profile saved');
+    }
+
+    saveBtn.addEventListener('click', () => {
+      if (form.reportValidity()) saveProfile();
+    });
+
+    cancelBtn.addEventListener('click', () => {
+      window.location.href = 'dashboard.html';
+    });
+
+    const avatarBtn = document.getElementById('avatarBtn');
+    const avatarInput = document.getElementById('avatar-upload');
+    const avatarImg = document.getElementById('profileAvatar');
+
+    avatarBtn.addEventListener('click', () => avatarInput.click());
+    avatarInput.addEventListener('change', function () {
+      const file = this.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => { avatarImg.src = e.target.result; };
+      reader.readAsDataURL(file);
+      alert('Upload ' + file.name + ' with FormData to your media API.');
+    });
+
+    populateForm();
+  </script>
+</body>
+</html>

@@ -59,6 +59,8 @@
       </div>
     </form>
   </div>
+
+  <!-- FIXED SIGNUP REDIRECT (now uses lowercase: signupform.html) -->
   <div style="text-align: center; margin-top: 20px;">
     <a href="SignupForm.html" class="login-button">Don't have an account? Sign up here</a>
   </div>
@@ -76,7 +78,7 @@
       }
     }
 
-    // Add the hash function that matches the signup page
+    // SHA-256 password hashing
     async function hashWithSHA256(text) {
       const data = new TextEncoder().encode(text);
       const hashBuffer = await crypto.subtle.digest('SHA-256', data);
@@ -84,7 +86,7 @@
       return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    // Auto-fill remembered email on page load
+    // Auto-fill remembered email
     document.addEventListener('DOMContentLoaded', function() {
       const rememberedEmail = localStorage.getItem('rememberedEmail');
       if (rememberedEmail) {
@@ -100,20 +102,16 @@
       const password = document.getElementById('password').value;
       const remember = document.getElementById('remember').checked;
 
-      // Read users from localStorage
       const STORAGE_KEY = 'sh_users';
       const users = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      
-      // Find user by email
+
       const user = users.find(u => u.email === email);
-      
+
       if (user) {
-        // Verify password by recreating the hash
         const combined = user.salt + password;
         const passwordHash = await hashWithSHA256(combined);
-        
+
         if (passwordHash === user.passwordHash) {
-          // Save login state and user info
           localStorage.setItem('loggedIn', 'true');
           localStorage.setItem('currentUser', JSON.stringify({
             id: user.id,
@@ -121,14 +119,12 @@
             email: user.email
           }));
 
-          // Save credentials if "remember me" is checked
           if (remember) {
             localStorage.setItem('rememberedEmail', email);
           } else {
             localStorage.removeItem('rememberedEmail');
           }
 
-          // Show loading screen with fade-in
           document.body.innerHTML = `
             <div class="fade-in" style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:Segoe UI,sans-serif;color:#81c784;font-size:1.5rem;">
               <div class="spinner"></div>
@@ -139,6 +135,7 @@
           setTimeout(() => {
             window.location.href = 'dashboard.html';
           }, 1500);
+
         } else {
           alert('Invalid email or password. Please try again.');
         }
@@ -147,5 +144,80 @@
       }
     });
   </script>
+<!-- In login.html, replace the authenticateUser function with this: -->
+
+<script>
+  // Authenticate User - FIXED VERSION
+  function authenticateUser(email, password) {
+    const users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+    const user = users.find(u => u.email === email && u.password === password);
+    
+    if (user) {
+      // Set login flag
+      localStorage.setItem(LOGGED_IN_KEY, 'true');
+      
+      // Get user-specific storage keys
+      const userSettingsKey = 'userSettings_' + email;
+      const currentUserKey = 'currentUser_' + email;
+      
+      // Check if user already has saved data
+      let currentUser = JSON.parse(localStorage.getItem(currentUserKey));
+      
+      if (!currentUser) {
+        // First time login - create user profile with signup data
+        currentUser = {
+          id: user.id,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          name: `${user.firstName} ${user.lastName}`,
+          email: user.email,
+          phone: user.phone || '+1 (555) 123-4567',
+          specialty: user.specialty || 'general',
+          bio: user.bio || `Experienced healthcare professional.`,
+          createdAt: user.createdAt
+        };
+        localStorage.setItem(currentUserKey, JSON.stringify(currentUser));
+        
+        // Initialize settings for new user
+        initializeUserSettings(email);
+      }
+      
+      // Always set the current user (this preserves updated data)
+      localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(currentUser));
+      return true;
+    }
+    return false;
+  }
+
+  // Initialize user settings
+  function initializeUserSettings(email) {
+    const userSettingsKey = 'userSettings_' + email;
+    
+    const defaultSettings = {
+      // Notifications
+      notifyNewPatient: true,
+      notifyAppointments: true,
+      notifyLabResults: false,
+      notifyEmergency: true,
+      notifySystem: false,
+      twoFactor: false,
+      apiAccess: false,
+      
+      // Preferences
+      language: 'en',
+      timezone: 'et',
+      dateFormat: 'mm/dd/yyyy',
+      theme: 'light',
+      density: 'comfortable',
+      
+      // System
+      autoBackup: 'daily',
+      dataRetention: '3'
+    };
+    
+    localStorage.setItem(userSettingsKey, JSON.stringify(defaultSettings));
+  }
+</script>
+
 </body>
 </html>

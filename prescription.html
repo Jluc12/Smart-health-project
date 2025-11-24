@@ -2,98 +2,403 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Prescriptions Issued</title>
+  <title>Prescriptions Management</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     body {
-      background-color: white;
-      color: #f1f1f1;
+      margin: 0;
       font-family: 'Segoe UI', sans-serif;
-      padding: 2rem;
+      background-color: #f5f5f5;
+      color: #333;
     }
 
-    h1 {
+    .sidebar {
+      width: 220px;
+      background-color: white;
+      height: 100vh;
+      position: fixed;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+    }
+
+    .sidebar a {
       color: #81c784;
-      margin-bottom: 1rem;
+      text-decoration: none;
+      margin: 0.5rem 0;
+      display: flex;
+      align-items: center;
+      padding: 0.8rem;
+      border-radius: 6px;
+      transition: all 0.3s;
     }
 
-    table {
+    .sidebar a:hover {
+      background-color: #e8f5e9;
+    }
+
+    .sidebar a.active {
+      background-color: #81c784;
+      color: white;
+    }
+
+    .sidebar a i {
+      margin-right: 10px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .main {
+      margin-left: 240px;
+      padding: 2rem;
+      padding-top: 80px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 1rem 2rem;
+      background-color: white;
+      position: fixed;
+      top: 0;
+      right: 0;
+      left: 240px;
+      height: 60px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      z-index: 100;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .profile img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid #81c784;
+    }
+
+    .profile .username {
+      color: #81c784;
+      font-weight: bold;
+    }
+
+    /* ACTION BUTTONS STYLES */
+    .action-buttons {
+      display: flex;
+      gap: 15px;
+      margin: 20px 0;
+      padding: 10px 0;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background-color: #81c784;
+      color: white;
+      box-shadow: 0 2px 4px rgba(129, 199, 132, 0.3);
+    }
+
+    .btn-primary:hover {
+      background-color: #66bb6a;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(129, 199, 132, 0.4);
+    }
+
+    /* TABLE STYLES */
+    .table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 1rem;
+      margin-top: 2rem;
+      background-color: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
 
-    th, td {
-      padding: 0.75rem;
-      border-bottom: 1px solid #333;
+    .table th, .table td {
+      padding: 1rem;
+      border-bottom: 1px solid #eee;
       text-align: left;
     }
 
-    th {
+    .table th {
+      background-color: #f9f9f9;
       color: #81c784;
+      font-weight: 600;
     }
 
-    td {
-      color: black;
+    /* ACTION CELL STYLES */
+    .action-cell {
+      display: flex;
+      gap: 8px;
     }
 
-    a.back-link {
-      color: #81c784;
-      text-decoration: none;
-      display: inline-block;
-      margin-top: 2rem;
-    }
-
-    a.back-link:hover {
-      text-decoration: underline;
-    }
-
-    #addPrescriptionForm {
-      display: none;
-      flex-direction: column;
-      margin-bottom: 1rem;
-    }
-
-    #addPrescriptionForm input {
-      padding: 0.5rem;
-      width: 100%;
-      max-width: 300px;
-      margin-bottom: 1rem;
-      border-radius: 6px;
-      border: 1px solid #81c784;
-      background-color: #f1f1f1;
-      color:#1e1e1e;
-      font-family: 'Segoe UI', sans-serif;
-    }
-
-    #addPrescriptionForm button {
-      padding: 0.5rem 1rem;
-      border-radius: 6px;
+    .action-btn {
+      background: none;
       border: none;
-      background-color: #81c784;
-      color: #121212;
-      font-weight: bold;
       cursor: pointer;
+      font-size: 1.1rem;
+      padding: 6px 10px;
+      border-radius: 4px;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    #successBanner {
+    .edit-btn {
+      color: #ff9800;
+      background-color: rgba(255, 152, 0, 0.1);
+    }
+
+    .edit-btn:hover {
+      background-color: rgba(255, 152, 0, 0.2);
+      transform: scale(1.1);
+    }
+
+    .delete-btn {
+      color: #f44336;
+      background-color: rgba(244, 67, 54, 0.1);
+    }
+
+    .delete-btn:hover {
+      background-color: rgba(244, 67, 54, 0.2);
+      transform: scale(1.1);
+    }
+
+    .status-badge {
+      padding: 4px 8px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      display: inline-block;
+    }
+
+    .status-active {
+      background-color: #e8f5e8;
+      color: #2e7d32;
+    }
+
+    .status-completed {
+      background-color: #e3f2fd;
+      color: #1976d2;
+    }
+
+    .status-expired {
+      background-color: #ffebee;
+      color: #c62828;
+    }
+
+    /* Modal styles - COMPACT SIZE */
+    .modal {
       display: none;
-      margin: 0.5rem 0 1rem;
-      padding: 0.75rem 1rem;
-      background-color: rgba(129, 199, 132, 0.12);
-      border: 1px solid #81c784;
-      color: #81c784;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background-color: white;
+      padding: 1.5rem;
       border-radius: 8px;
-      text-align: center;
-      font-family: 'Segoe UI', sans-serif;
-      opacity: 0;
-      transition: opacity 300ms ease;
+      width: 450px;
+      max-width: 90%;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
     }
 
-    #successBanner.show {
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #eee;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      color: #81c784;
+      font-size: 1.25rem;
+    }
+
+    .close {
+      font-size: 1.25rem;
+      cursor: pointer;
+      color: #aaa;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .close:hover {
+      color: #000;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
       display: block;
-      opacity: 1;
+      margin-bottom: 0.25rem;
+      font-weight: 600;
+      color: #555;
+      font-size: 0.9rem;
     }
 
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-size: 0.9rem;
+      transition: border-color 0.3s;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: #81c784;
+      box-shadow: 0 0 0 2px rgba(129, 199, 132, 0.2);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #eee;
+    }
+
+    .btn-danger {
+      background-color: #6c757d;
+      color: white;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+    }
+
+    .btn-danger:hover {
+      background-color: #5a6268;
+    }
+
+    .btn-small {
+      padding: 8px 16px;
+      font-size: 0.9rem;
+    }
+
+    .no-data {
+      text-align: center;
+      padding: 2rem;
+      color: #777;
+      font-style: italic;
+      background-color: white;
+      border-radius: 8px;
+      margin-top: 1rem;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+    }
+
+    .stats-cards {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background-color: white;
+      padding: 1rem;
+      border-radius: 8px;
+      flex: 1;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .stat-card h3 {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    .stat-card p {
+      margin: 0.5rem 0 0;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #81c784;
+    }
+
+    /* Search bar */
+    .search-container {
+      margin: 15px 0;
+    }
+
+    .search-input {
+      width: 100%;
+      max-width: 350px;
+      padding: 10px 14px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      transition: border-color 0.3s;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #81c784;
+      box-shadow: 0 0 0 2px rgba(129, 199, 132, 0.2);
+    }
+
+    /* Spinner for loading */
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #81c784;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin-right: 15px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Animation for new rows */
     .new-row {
       animation: rowPulse 1200ms ease-out;
     }
@@ -106,101 +411,423 @@
   </style>
 </head>
 <body>
-  <h1>Prescriptions Issued</h1>
+  <script>
+    // Check if user is logged in
+    if (!localStorage.getItem('loggedIn')) {
+      document.body.innerHTML = `
+        <div style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:Segoe UI,sans-serif;color:#81c784;font-size:1.5rem;">
+          <div class="spinner"></div>
+          <div>Loading... Redirecting to login</div>
+        </div>
+      `;
+      
+      setTimeout(() => {
+        window.location.href = 'login.html';
+      }, 1500);
+    }
+  </script>
 
-  <button id="toggleFormBtn"
-          style="margin-bottom:1rem;padding:0.5rem 1rem;border-radius:6px;border:none;background:#81c784;color:#121212;font-weight:bold;cursor:pointer;">
-     Add Prescription
-  </button>
+  <div class="sidebar">
+    <div>
+      <h2 style="color:#81c784; margin-bottom: 2rem; font-size: 1.25rem;">SmartHealth</h2>
+      <a href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a>
+      <a href="patient.html"><i class="fas fa-user-injured"></i> Patients</a>
+      <a href="#"><i class="fas fa-notes-medical"></i> Medical Records</a>
+      <a href="appointments.html"><i class="fas fa-calendar-check"></i> Appointments</a>
+      <a href="#" class="active"><i class="fas fa-pills"></i> Prescriptions</a>
+      <a href="emergency.html"><i class="fas fa-ambulance"></i> Emergency</a>
+    </div>
+    <div>
+      <a href="#"><i class="fas fa-cog"></i> Settings</a>
+      <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Log out</a>
+    </div>
+  </div>
 
-  <form id="addPrescriptionForm">
-    <input type="text" id="patientInput" placeholder="Patient Name" required>
-    <input type="text" id="medicationInput" placeholder="Medication" required>
-    <input type="text" id="dosageInput" placeholder="Dosage (e.g. 10mg daily)" required>
-    <input type="text" id="prescriberInput" placeholder="Prescribed By" required>
-    <button type="submit">Submit</button>
-  </form>
+  <div class="main">
+    <div class="topbar">
+      <div class="profile">
+        <img src="profile.jpg" alt="Profile Picture" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiM4MWM3ODQiLz4KPHBhdGggZD0iTTIwIDIyQzIyLjIwOTEgMjIgMjQgMjAuMjA5MSAyNCAxOEMyNCAxNS43OTA5IDIyLjIwOTEgMTQgMjAgMTRDMTcuNzkwOSAxNCAxNiAxNS43OTA5IDE2IDE4QzE2IDIwLjIwOTEgMTcuNzkwOSAyMiAyMCAyMloiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0yMCAyNEMxNS41ODIyIDI0IDEyIDI2LjY4MjIgMTIgMzBWMzRIMjhWMzBDMjggMjYuNjgyMiAyNC40MTc4IDI0IDIwIDI0WiIgZpbGw9IndoaXRlIi8+CPC9zdmc+'">
+        <span class="username" id="usernameDisplay">User</span>
+      </div>
+    </div>
 
-  <div id="successBanner" role="status" aria-live="polite">Prescription added successfully</div>
+    <h1>Prescriptions Management</h1>
+    
+    <!-- STATS CARDS -->
+    <div class="stats-cards">
+      <div class="stat-card">
+        <h3>Total Prescriptions</h3>
+        <p id="totalPrescriptions">0</p>
+      </div>
+      <div class="stat-card">
+        <h3>Active</h3>
+        <p id="activePrescriptions">0</p>
+      </div>
+      <div class="stat-card">
+        <h3>Completed</h3>
+        <p id="completedPrescriptions">0</p>
+      </div>
+      <div class="stat-card">
+        <h3>Expired</h3>
+        <p id="expiredPrescriptions">0</p>
+      </div>
+    </div>
+    
+    <!-- SEARCH BAR -->
+    <div class="search-container">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search prescriptions by patient name or medication...">
+    </div>
+    
+    <!-- ADD BUTTON -->
+    <div class="action-buttons">
+      <button class="btn btn-primary" id="addPrescriptionBtn">
+        <i class="fas fa-plus"></i> Add New Prescription
+      </button>
+    </div>
 
-  <input type="text" id="searchInput" placeholder="Search prescriptions..."
-         style="padding:0.5rem;width:100%;max-width:300px;margin-bottom:1rem;border-radius:6px;border:1px solid #81c784;background-color:white;color: black;">
+    <!-- PRESCRIPTIONS TABLE -->
+    <table class="table" id="prescriptionsTable">
+      <thead>
+        <tr>
+          <th>Patient</th>
+          <th>Medication</th>
+          <th>Dosage</th>
+          <th>Prescribed By</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="prescriptionsBody">
+        <!-- Prescriptions will be populated dynamically -->
+      </tbody>
+    </table>
+    
+    <div id="noPrescriptionsMessage" class="no-data" style="display: none;">
+      <i class="fas fa-pills" style="font-size: 2.5rem; margin-bottom: 1rem; color: #ccc;"></i>
+      <p>No prescriptions found. Click "Add New Prescription" to create one.</p>
+    </div>
+  </div>
 
-  <table>
-    <thead>
-      <tr>
-        <th>Patient</th>
-        <th>Medication</th>
-        <th>Dosage</th>
-        <th>Prescribed By</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>Dondada Rugero</td>
-        <td>Lisinopril</td>
-        <td>10mg daily</td>
-        <td>Dr. Mugenzi</td>
-      </tr>
-      <tr>
-        <td>Ubald Impuhwe</td>
-        <td>Metformin</td>
-        <td>500mg twice daily</td>
-        <td>Dr. Uwase</td>
-      </tr>
-      <tr>
-        <td>Brave Ishimwe</td>
-        <td>Salbutamol Inhaler</td>
-        <td>2 puffs as needed</td>
-        <td>Dr. Niyonkuru</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <a href="dashboard.html" class="back-link"> Back to Dashboard</a>
+  <!-- MODAL FOR ADDING/EDITING PRESCRIPTIONS -->
+  <div class="modal" id="prescriptionModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add New Prescription</h2>
+        <button class="close">&times;</button>
+      </div>
+      <form id="prescriptionForm">
+        <input type="hidden" id="prescriptionId">
+        <div class="form-group">
+          <label for="patientName">Patient Name</label>
+          <input type="text" id="patientName" required placeholder="Enter patient name">
+        </div>
+        <div class="form-group">
+          <label for="medication">Medication</label>
+          <input type="text" id="medication" required placeholder="Enter medication name">
+        </div>
+        <div class="form-group">
+          <label for="dosage">Dosage</label>
+          <input type="text" id="dosage" required placeholder="e.g. 10mg daily">
+        </div>
+        <div class="form-group">
+          <label for="frequency">Frequency</label>
+          <select id="frequency" required>
+            <option value="">Select Frequency</option>
+            <option value="once daily">Once Daily</option>
+            <option value="twice daily">Twice Daily</option>
+            <option value="three times daily">Three Times Daily</option>
+            <option value="four times daily">Four Times Daily</option>
+            <option value="as needed">As Needed</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="duration">Duration</label>
+          <input type="text" id="duration" required placeholder="e.g. 7 days, 30 days, ongoing">
+        </div>
+        <div class="form-group">
+          <label for="prescriber">Prescribed By</label>
+          <select id="prescriber" required>
+            <option value="">Select Prescriber</option>
+            <option value="Dr. Mugenzi">Dr. Mugenzi</option>
+            <option value="Dr. Uwase">Dr. Uwase</option>
+            <option value="Dr. Niyonkuru">Dr. Niyonkuru</option>
+            <option value="Dr. Habimana">Dr. Habimana</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="status">Status</label>
+          <select id="status" required>
+            <option value="active">Active</option>
+            <option value="completed">Completed</option>
+            <option value="expired">Expired</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="notes">Notes</label>
+          <textarea id="notes" rows="2" placeholder="Additional notes about the prescription..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-danger btn-small" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-small" id="saveBtn">
+            <i class="fas fa-save"></i> Save Prescription
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script>
-    document.getElementById('toggleFormBtn').addEventListener('click', () => {
-      const form = document.getElementById('addPrescriptionForm');
-      form.style.display = form.style.display === 'none' || form.style.display === '' ? 'flex' : 'none';
-    });
+    // Data storage key
+    const PRESCRIPTIONS_KEY = 'smarthealth_prescriptions';
+    const USER_DATA_KEY = 'currentUser';
 
-    document.getElementById('addPrescriptionForm').addEventListener('submit', function(e) {
-      e.preventDefault();
+    // Initialize data
+    let prescriptions = JSON.parse(localStorage.getItem(PRESCRIPTIONS_KEY)) || [];
+    let currentUser = JSON.parse(localStorage.getItem(USER_DATA_KEY)) || { name: 'User' };
 
-      const patient = document.getElementById('patientInput').value.trim();
-      const medication = document.getElementById('medicationInput').value.trim();
-      const dosage = document.getElementById('dosageInput').value.trim();
-      const prescriber = document.getElementById('prescriberInput').value.trim();
+    // DOM elements
+    const prescriptionsBody = document.getElementById('prescriptionsBody');
+    const noPrescriptionsMessage = document.getElementById('noPrescriptionsMessage');
+    const prescriptionModal = document.getElementById('prescriptionModal');
+    const prescriptionForm = document.getElementById('prescriptionForm');
+    const modalTitle = document.getElementById('modalTitle');
+    const prescriptionId = document.getElementById('prescriptionId');
+    const addPrescriptionBtn = document.getElementById('addPrescriptionBtn');
+    const closeBtn = document.querySelector('.close');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const usernameDisplay = document.getElementById('usernameDisplay');
+    const searchInput = document.getElementById('searchInput');
 
-      if (!patient || !medication || !dosage || !prescriber) {
-        alert("Please fill in all fields.");
-        return;
+    // Update user display
+    if (currentUser.name) {
+      usernameDisplay.textContent = currentUser.name;
+    }
+
+    // Update stats
+    function updateStats() {
+      document.getElementById('totalPrescriptions').textContent = prescriptions.length;
+      document.getElementById('activePrescriptions').textContent = prescriptions.filter(p => 
+        p.status === 'active'
+      ).length;
+      document.getElementById('completedPrescriptions').textContent = prescriptions.filter(p => 
+        p.status === 'completed'
+      ).length;
+      document.getElementById('expiredPrescriptions').textContent = prescriptions.filter(p => 
+        p.status === 'expired'
+      ).length;
+    }
+
+    // Display prescriptions
+    function displayPrescriptions() {
+      prescriptionsBody.innerHTML = '';
+      
+      if (prescriptions.length === 0) {
+        document.getElementById('prescriptionsTable').style.display = 'none';
+        noPrescriptionsMessage.style.display = 'block';
+      } else {
+        document.getElementById('prescriptionsTable').style.display = 'table';
+        noPrescriptionsMessage.style.display = 'none';
+        
+        prescriptions.forEach((prescription, index) => {
+          const row = document.createElement('tr');
+          const statusClass = `status-${prescription.status}`;
+          const statusText = prescription.status.charAt(0).toUpperCase() + prescription.status.slice(1);
+          
+          row.innerHTML = `
+            <td>${prescription.patientName}</td>
+            <td>${prescription.medication}</td>
+            <td>${prescription.dosage}</td>
+            <td>${prescription.prescriber}</td>
+            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+            <td class="action-cell">
+              <button class="action-btn edit-btn" data-index="${index}" title="Edit prescription">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button class="action-btn delete-btn" data-index="${index}" title="Delete prescription">
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          `;
+          prescriptionsBody.appendChild(row);
+        });
       }
+      
+      updateStats();
+    }
 
-      const tableBody = document.querySelector("table tbody");
-      const newRow = document.createElement("tr");
-      newRow.innerHTML = `<td>${patient}</td><td>${medication}</td><td>${dosage}</td><td>${prescriber}</td>`;
-      newRow.classList.add('new-row');
-      tableBody.appendChild(newRow);
+    // Open modal for adding new prescription
+    function openAddModal() {
+      modalTitle.textContent = 'Add New Prescription';
+      prescriptionForm.reset();
+      prescriptionId.value = '';
+      
+      // Set default status to active
+      document.getElementById('status').value = 'active';
+      
+      prescriptionModal.style.display = 'flex';
+      document.getElementById('patientName').focus();
+    }
 
-      e.target.reset();
-      e.target.style.display = 'none';
+    // Open modal for editing prescription
+    function openEditModal(index) {
+      const prescription = prescriptions[index];
+      modalTitle.textContent = 'Edit Prescription';
+      prescriptionId.value = index;
+      
+      document.getElementById('patientName').value = prescription.patientName;
+      document.getElementById('medication').value = prescription.medication;
+      document.getElementById('dosage').value = prescription.dosage;
+      document.getElementById('frequency').value = prescription.frequency || '';
+      document.getElementById('duration').value = prescription.duration || '';
+      document.getElementById('prescriber').value = prescription.prescriber;
+      document.getElementById('status').value = prescription.status;
+      document.getElementById('notes').value = prescription.notes || '';
+      
+      prescriptionModal.style.display = 'flex';
+      document.getElementById('patientName').focus();
+    }
 
-      const banner = document.getElementById('successBanner');
-      banner.textContent = "Prescription added successfully";
-      banner.classList.add('show');
-      setTimeout(() => banner.classList.remove('show'), 2000);
-    });
+    // Save prescription (add or update)
+    function savePrescription(e) {
+      e.preventDefault();
+      
+      const index = prescriptionId.value;
+      const prescriptionData = {
+        patientName: document.getElementById('patientName').value,
+        medication: document.getElementById('medication').value,
+        dosage: document.getElementById('dosage').value,
+        frequency: document.getElementById('frequency').value,
+        duration: document.getElementById('duration').value,
+        prescriber: document.getElementById('prescriber').value,
+        status: document.getElementById('status').value,
+        notes: document.getElementById('notes').value
+      };
+      
+      if (index === '') {
+        // Add new prescription
+        prescriptions.push(prescriptionData);
+      } else {
+        // Update existing prescription
+        prescriptions[index] = prescriptionData;
+      }
+      
+      // Save to localStorage
+      localStorage.setItem(PRESCRIPTIONS_KEY, JSON.stringify(prescriptions));
+      
+      // Update display
+      displayPrescriptions();
+      
+      // Close modal
+      prescriptionModal.style.display = 'none';
+      
+      // Show success message
+      alert('Prescription saved successfully!');
+    }
 
-    document.getElementById('searchInput').addEventListener('keyup', function() {
-      const filter = this.value.toLowerCase();
-      const rows = document.querySelectorAll("table tbody tr");
+    // Delete prescription
+    function deletePrescription(index) {
+      if (confirm('Are you sure you want to delete this prescription?')) {
+        prescriptions.splice(index, 1);
+        localStorage.setItem(PRESCRIPTIONS_KEY, JSON.stringify(prescriptions));
+        displayPrescriptions();
+        alert('Prescription deleted successfully!');
+      }
+    }
+
+    // Search functionality
+    function searchPrescriptions() {
+      const filter = searchInput.value.toLowerCase();
+      const rows = document.querySelectorAll("#prescriptionsBody tr");
+      
       rows.forEach(row => {
         const text = row.textContent.toLowerCase();
         row.style.display = text.includes(filter) ? "" : "none";
       });
+    }
+
+    // Event listeners
+    addPrescriptionBtn.addEventListener('click', openAddModal);
+    
+    closeBtn.addEventListener('click', () => {
+      prescriptionModal.style.display = 'none';
     });
+    
+    cancelBtn.addEventListener('click', () => {
+      prescriptionModal.style.display = 'none';
+    });
+    
+    prescriptionForm.addEventListener('submit', savePrescription);
+    
+    searchInput.addEventListener('keyup', searchPrescriptions);
+    
+    // Close modal when clicking outside
+    window.addEventListener('click', (e) => {
+      if (e.target === prescriptionModal) {
+        prescriptionModal.style.display = 'none';
+      }
+    });
+    
+    // Event delegation for edit and delete buttons
+    prescriptionsBody.addEventListener('click', (e) => {
+      if (e.target.closest('.edit-btn')) {
+        const index = e.target.closest('.edit-btn').getAttribute('data-index');
+        openEditModal(index);
+      }
+      
+      if (e.target.closest('.delete-btn')) {
+        const index = e.target.closest('.delete-btn').getAttribute('data-index');
+        deletePrescription(index);
+      }
+    });
+
+    // Logout functionality
+    document.getElementById('logoutBtn').addEventListener('click', function(e) {
+      e.preventDefault();
+      localStorage.removeItem('loggedIn');
+      sessionStorage.removeItem('loggedIn');
+      window.location.href = 'login.html';
+    });
+
+    // Initialize the prescriptions page
+    displayPrescriptions();
+    
+    // Add some sample data if empty
+    if (prescriptions.length === 0) {
+      prescriptions = [
+        {
+          patientName: "Dondada Rugero",
+          medication: "Lisinopril",
+          dosage: "10mg daily",
+          frequency: "once daily",
+          duration: "ongoing",
+          prescriber: "Dr. Mugenzi",
+          status: "active",
+          notes: "For hypertension management"
+        },
+        {
+          patientName: "Ubald Impuhwe",
+          medication: "Metformin",
+          dosage: "500mg twice daily",
+          frequency: "twice daily",
+          duration: "ongoing",
+          prescriber: "Dr. Uwase",
+          status: "active",
+          notes: "For type 2 diabetes"
+        },
+        {
+          patientName: "Brave Ishimwe",
+          medication: "Salbutamol Inhaler",
+          dosage: "2 puffs as needed",
+          frequency: "as needed",
+          duration: "ongoing",
+          prescriber: "Dr. Niyonkuru",
+          status: "active",
+          notes: "For asthma relief"
+        }
+      ];
+      localStorage.setItem(PRESCRIPTIONS_KEY, JSON.stringify(prescriptions));
+      displayPrescriptions();
+    }
   </script>
 </body>
 </html>

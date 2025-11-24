@@ -2,142 +2,209 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Active Patients</title>
+  <title>Patient Management</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     body {
-      background-color: white;
-      color: black;
-      font-family: 'Segoe UI', sans-serif;
       margin: 0;
-      padding: 2rem;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f5f5f5;
+      color: #333;
     }
 
-    h1 {
-      color: #81c784;
-      margin-bottom: 1rem;
+    .sidebar {
+      width: 220px;
+      background-color: white;
+      height: 100vh;
+      position: fixed;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 2px 0 5px rgba(0,0,0,0.1);
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 1rem;
-    }
-
-    th, td {
-      padding: 0.75rem;
-      border-bottom: 1px solid #333;
-      text-align: left;
-    }
-
-    th {
-      color: #81c784;
-    }
-
-    td {
-      color: black;
-    }
-
-    a.back-link {
+    .sidebar a {
       color: #81c784;
       text-decoration: none;
-      display: inline-block;
-      margin-top: 2rem;
-    }
-
-    a.back-link:hover {
-      text-decoration: underline;
-    }
-
-    /* ✅ Success toast */
-    #successToast {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      background-color: #1e1e1e;
-      color: #81c784;
-      border: 1px solid #81c784;
-      padding: 0.75rem 1rem;
-      border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(129, 199, 132, 0.25);
-      opacity: 0;
-      transform: translateY(10px);
-      pointer-events: none;
-      transition: opacity 300ms ease, transform 300ms ease;
-      font-family: 'Segoe UI', sans-serif;
-      z-index: 1000;
-    }
-
-    /* ✅ Visible state */
-    #successToast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* ✅ New row highlight */
-    .new-row {
-      animation: rowPulse 1200ms ease-out;
-    }
-
-    @keyframes rowPulse {
-      0%   { background-color: rgba(129, 199, 132, 0.25); }
-      60%  { background-color: rgba(129, 199, 132, 0.10); }
-      100% { background-color: transparent; }
-    }
-    
-    /* ✅ Inline success banner */
-    #successBanner {
-      display: none;
-      margin: 0.5rem 0 1rem;
-      padding: 0.75rem 1rem;
-      background-color: rgba(129, 199, 132, 0.12);
-      border: 1px solid #81c784;
-      color: #81c784;
-      border-radius: 8px;
-      text-align: center;
-      font-family: 'Segoe UI', sans-serif;
-      opacity: 0;
-      transition: opacity 300ms ease;
-    }
-
-    #successBanner.show {
-      display: block;
-      opacity: 1;
-    }
-    
-    /* Action buttons */
-    .action-btn {
-      padding: 0.5rem 1rem;
+      margin: 0.5rem 0;
+      display: flex;
+      align-items: center;
+      padding: 0.8rem;
       border-radius: 6px;
-      border: none;
+      transition: all 0.3s;
+    }
+
+    .sidebar a:hover {
+      background-color: #e8f5e9;
+    }
+
+    .sidebar a.active {
+      background-color: #81c784;
+      color: white;
+    }
+
+    .sidebar a i {
+      margin-right: 10px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .main {
+      margin-left: 240px;
+      padding: 2rem;
+      padding-top: 80px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 1rem 2rem;
+      background-color: white;
+      position: fixed;
+      top: 0;
+      right: 0;
+      left: 240px;
+      height: 60px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      z-index: 100;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .profile img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid #81c784;
+    }
+
+    .profile .username {
+      color: #81c784;
       font-weight: bold;
+    }
+
+    /* ACTION BUTTONS STYLES */
+    .action-buttons {
+      display: flex;
+      gap: 15px;
+      margin: 20px 0;
+      padding: 10px 0;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
       cursor: pointer;
-      transition: all 0.2s ease;
+      font-weight: bold;
       display: flex;
       align-items: center;
       gap: 8px;
+      transition: all 0.3s;
+      font-size: 14px;
     }
-    
-    .add-btn {
+
+    .btn-primary {
       background-color: #81c784;
-      color: #121212;
-    }
-    
-    .delete-btn {
-      background-color: #f44336;
       color: white;
+      box-shadow: 0 2px 4px rgba(129, 199, 132, 0.3);
     }
-    
-    .action-btn:hover {
-      opacity: 0.9;
+
+    .btn-primary:hover {
+      background-color: #66bb6a;
       transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(129, 199, 132, 0.4);
     }
-    
-    /* Button container */
-    .button-container {
+
+    /* TABLE STYLES */
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 2rem;
+      background-color: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .table th, .table td {
+      padding: 1rem;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+    }
+
+    .table th {
+      background-color: #f9f9f9;
+      color: #81c784;
+      font-weight: 600;
+    }
+
+    /* ACTION CELL STYLES */
+    .action-cell {
       display: flex;
-      gap: 1rem;
-      margin-bottom: 1rem;
+      gap: 8px;
+    }
+
+    .action-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 8px 12px;
+      border-radius: 4px;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .edit-btn {
+      color: #ff9800;
+      background-color: rgba(255, 152, 0, 0.1);
+    }
+
+    .edit-btn:hover {
+      background-color: rgba(255, 152, 0, 0.2);
+      transform: scale(1.1);
+    }
+
+    .delete-btn {
+      color: #f44336;
+      background-color: rgba(244, 67, 54, 0.1);
+    }
+
+    .delete-btn:hover {
+      background-color: rgba(244, 67, 54, 0.2);
+      transform: scale(1.1);
+    }
+
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      display: inline-block;
+    }
+
+    .status-active {
+      background-color: #e8f5e8;
+      color: #2e7d32;
+    }
+
+    .status-inactive {
+      background-color: #ffebee;
+      color: #c62828;
+    }
+
+    .status-followup {
+      background-color: #fff3e0;
+      color: #ef6c00;
     }
 
     /* Modal styles */
@@ -235,45 +302,6 @@
       background-color: #5a6268;
     }
 
-    /* Action cell styles */
-    .action-cell {
-      display: flex;
-      gap: 8px;
-    }
-
-    .action-cell-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 1.1rem;
-      padding: 8px 12px;
-      border-radius: 4px;
-      transition: all 0.3s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .edit-btn {
-      color: #ff9800;
-      background-color: rgba(255, 152, 0, 0.1);
-    }
-
-    .edit-btn:hover {
-      background-color: rgba(255, 152, 0, 0.2);
-      transform: scale(1.1);
-    }
-
-    .delete-btn-cell {
-      color: #f44336;
-      background-color: rgba(244, 67, 54, 0.1);
-    }
-
-    .delete-btn-cell:hover {
-      background-color: rgba(244, 67, 54, 0.2);
-      transform: scale(1.1);
-    }
-
     .no-data {
       text-align: center;
       padding: 3rem;
@@ -283,53 +311,214 @@
       border-radius: 8px;
       margin-top: 1rem;
     }
+
+    h1 {
+      color: #333;
+      margin-bottom: 1rem;
+    }
+
+    .stats-cards {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background-color: white;
+      padding: 1.5rem;
+      border-radius: 8px;
+      flex: 1;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .stat-card h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: #666;
+    }
+
+    .stat-card p {
+      margin: 0.5rem 0 0;
+      font-size: 2rem;
+      font-weight: bold;
+      color: #81c784;
+    }
+
+    /* Search bar */
+    .search-container {
+      margin: 20px 0;
+    }
+
+    .search-input {
+      width: 100%;
+      max-width: 400px;
+      padding: 12px 16px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #81c784;
+      box-shadow: 0 0 0 2px rgba(129, 199, 132, 0.2);
+    }
+
+    /* Spinner for loading */
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #81c784;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin-right: 15px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Animation for new rows */
+    .new-row {
+      animation: rowPulse 1200ms ease-out;
+    }
+
+    @keyframes rowPulse {
+      0%   { background-color: rgba(129, 199, 132, 0.25); }
+      60%  { background-color: rgba(129, 199, 132, 0.10); }
+      100% { background-color: transparent; }
+    }
+
+    /* Success toast */
+    #successToast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background-color: #1e1e1e;
+      color: #81c784;
+      border: 1px solid #81c784;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(129, 199, 132, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 300ms ease, transform 300ms ease;
+      font-family: 'Segoe UI', sans-serif;
+      z-index: 1000;
+    }
+
+    #successToast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
   </style>
 </head>
 <body>
-  <h1>Active Patients</h1>
+  <script>
+    // Check if user is logged in
+    if (!localStorage.getItem('loggedIn')) {
+      document.body.innerHTML = `
+        <div style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:Segoe UI,sans-serif;color:#81c784;font-size:1.5rem;">
+          <div class="spinner"></div>
+          <div>Loading... Redirecting to login</div>
+        </div>
+      `;
+      
+      setTimeout(() => {
+        window.location.href = 'login.html';
+      }, 1500);
+    }
+  </script>
 
-  <!-- Button container for Add and Delete buttons -->
-  <div class="button-container">
-    <!-- ✅ Add Patient button -->
-    <button id="addPatientBtn" class="action-btn add-btn">
-      <i class="fas fa-plus"></i> Add New Patient
-    </button>
+  <div class="sidebar">
+    <div>
+      <h2 style="color:#81c784; margin-bottom: 2rem;">SmartHealth</h2>
+      <a href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a>
+      <a href="#" class="active"><i class="fas fa-user-injured"></i> Patients</a>
+      <a href="#"><i class="fas fa-notes-medical"></i> Medical Records</a>
+      <a href="appointments.html"><i class="fas fa-calendar-check"></i> Appointments</a>
+      <a href="prescription.html"><i class="fas fa-pills"></i> Prescriptions</a>
+      <a href="emergency.html"><i class="fas fa-ambulance"></i> Emergency</a>
+    </div>
+    <div>
+      <a href="#"><i class="fas fa-cog"></i> Settings</a>
+      <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Log out</a>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="profile">
+        <img src="profile.jpg" alt="Profile Picture" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiM4MWM3ODQiLz4KPHBhdGggZD0iTTIwIDIyQzIyLjIwOTEgMjIgMjQgMjAuMjA5MSAyNCAxOEMyNCAxNS43OTA5IDIyLjIwOTEgMTQgMjAgMTRDMTcuNzkwOSAxNCAxNiAxNS43OTA5IDE2IDE4QzE2IDIwLjIwOTEgMTcuNzkwOSAyMiAyMCAyMloiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0yMCAyNEMxNS41ODIyIDI0IDEyIDI2LjY4MjIgMTIgMzBWMzRIMjhWMzBDMjggMjYuNjgyMiAyNC40MTc4IDI0IDIwIDI0WiIgZmlsbD0id2hpdGUiLz4KPC9zdmc+'">
+        <span class="username" id="usernameDisplay">User</span>
+      </div>
+    </div>
+
+    <h1>Patient Management</h1>
     
-    <!-- ✅ Delete selected button -->
-    <button id="deleteSelectedBtn" class="action-btn delete-btn">
-      <i class="fas fa-trash"></i> Delete Selected
-    </button>
+    <!-- STATS CARDS -->
+    <div class="stats-cards">
+      <div class="stat-card">
+        <h3>Total Patients</h3>
+        <p id="totalPatients">0</p>
+      </div>
+      <div class="stat-card">
+        <h3>Active</h3>
+        <p id="activePatients">0</p>
+      </div>
+      <div class="stat-card">
+        <h3>New This Month</h3>
+        <p id="newPatients">0</p>
+      </div>
+      <div class="stat-card">
+        <h3>Follow-up Needed</h3>
+        <p id="followupPatients">0</p>
+      </div>
+    </div>
+    
+    <!-- SEARCH BAR -->
+    <div class="search-container">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search patients by name or condition...">
+    </div>
+    
+    <!-- ADD BUTTON -->
+    <div class="action-buttons">
+      <button class="btn btn-primary" id="addPatientBtn">
+        <i class="fas fa-plus"></i> Add New Patient
+      </button>
+    </div>
+
+    <!-- PATIENTS TABLE -->
+    <table class="table" id="patientsTable">
+      <thead>
+        <tr>
+          <th>Patient Name</th>
+          <th>Condition</th>
+          <th>Last Visit</th>
+          <th>Clinician</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="patientsBody">
+        <!-- Patients will be populated dynamically -->
+      </tbody>
+    </table>
+    
+    <div id="noPatientsMessage" class="no-data" style="display: none;">
+      <i class="fas fa-user-injured" style="font-size: 3rem; margin-bottom: 1rem; color: #ccc;"></i>
+      <p>No patients found. Click "Add New Patient" to create one.</p>
+    </div>
   </div>
-
-  <!-- ✅ Search bar -->
-  <input type="text" id="searchInput" placeholder="Search patients..."
-         style="padding:0.5rem;width:100%;max-width:300px;margin-bottom:1rem;border-radius:6px;border:1px solid #81c784;background-color:white;color:black;">
-
-  <table>
-    <thead>
-      <tr>
-        <th><input type="checkbox" id="selectAll"></th>
-        <th>Patient Name</th>
-        <th>Condition</th>
-        <th>Last Visit</th>
-        <th>Clinician</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody id="patientsBody">
-      <!-- Patients will be populated dynamically -->
-    </tbody>
-  </table>
-
-  <div id="noPatientsMessage" class="no-data" style="display: none;">
-    <i class="fas fa-user-injured" style="font-size: 3rem; margin-bottom: 1rem; color: #ccc;"></i>
-    <p>No patients found. Click "Add New Patient" to add one.</p>
-  </div>
-
-  <a href="dashboard.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
-
-  <!-- ✅ Success toast container -->
-  <div id="successToast" aria-live="polite"></div>
 
   <!-- MODAL FOR ADDING/EDITING PATIENTS -->
   <div class="modal" id="patientModal">
@@ -350,7 +539,7 @@
         </div>
         <div class="form-group">
           <label for="lastVisit">Last Visit</label>
-          <input type="text" id="lastVisit" required placeholder="e.g. Nov 12, 2025">
+          <input type="date" id="lastVisit" required>
         </div>
         <div class="form-group">
           <label for="clinician">Clinician</label>
@@ -362,9 +551,21 @@
             <option value="Dr. Habimana">Dr. Habimana</option>
           </select>
         </div>
+        <div class="form-group">
+          <label for="status">Status</label>
+          <select id="status" required>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="followup">Follow-up Needed</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="notes">Notes</label>
+          <textarea id="notes" rows="3" placeholder="Additional notes about the patient..."></textarea>
+        </div>
         <div class="form-actions">
           <button type="button" class="btn btn-danger" id="cancelBtn">Cancel</button>
-          <button type="submit" class="action-btn add-btn" id="saveBtn">
+          <button type="submit" class="btn btn-primary" id="saveBtn">
             <i class="fas fa-save"></i> Save Patient
           </button>
         </div>
@@ -372,13 +573,17 @@
     </div>
   </div>
 
-  <!-- ✅ Consolidated scripts -->
+  <!-- Success toast container -->
+  <div id="successToast" aria-live="polite"></div>
+
   <script>
     // Data storage key
     const PATIENTS_KEY = 'smarthealth_patients';
+    const USER_DATA_KEY = 'currentUser';
 
     // Initialize data
     let patients = JSON.parse(localStorage.getItem(PATIENTS_KEY)) || [];
+    let currentUser = JSON.parse(localStorage.getItem(USER_DATA_KEY)) || { name: 'User' };
 
     // DOM elements
     const patientsBody = document.getElementById('patientsBody');
@@ -390,32 +595,69 @@
     const addPatientBtn = document.getElementById('addPatientBtn');
     const closeBtn = document.querySelector('.close');
     const cancelBtn = document.getElementById('cancelBtn');
+    const usernameDisplay = document.getElementById('usernameDisplay');
+    const searchInput = document.getElementById('searchInput');
+
+    // Update user display
+    if (currentUser.name) {
+      usernameDisplay.textContent = currentUser.name;
+    }
+
+    // Update stats
+    function updateStats() {
+      const currentMonth = new Date().getMonth();
+      const currentYear = new Date().getFullYear();
+      
+      document.getElementById('totalPatients').textContent = patients.length;
+      document.getElementById('activePatients').textContent = patients.filter(p => 
+        p.status === 'active'
+      ).length;
+      document.getElementById('newPatients').textContent = patients.filter(p => {
+        const visitDate = new Date(p.lastVisit);
+        return visitDate.getMonth() === currentMonth && visitDate.getFullYear() === currentYear;
+      }).length;
+      document.getElementById('followupPatients').textContent = patients.filter(p => 
+        p.status === 'followup'
+      ).length;
+    }
+
+    // Format date for display
+    function formatDate(dateStr) {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
 
     // Display patients
     function displayPatients() {
       patientsBody.innerHTML = '';
       
       if (patients.length === 0) {
-        document.querySelector('table').style.display = 'none';
+        document.getElementById('patientsTable').style.display = 'none';
         noPatientsMessage.style.display = 'block';
       } else {
-        document.querySelector('table').style.display = 'table';
+        document.getElementById('patientsTable').style.display = 'table';
         noPatientsMessage.style.display = 'none';
         
         patients.forEach((patient, index) => {
           const row = document.createElement('tr');
+          const statusClass = `status-${patient.status}`;
+          const statusText = patient.status.charAt(0).toUpperCase() + patient.status.slice(1);
           
           row.innerHTML = `
-            <td><input type="checkbox" class="patient-checkbox"></td>
-            <td>${patient.name}</td>
+            <td>${patient.patientName}</td>
             <td>${patient.condition}</td>
-            <td>${patient.lastVisit}</td>
+            <td>${formatDate(patient.lastVisit)}</td>
             <td>${patient.clinician}</td>
+            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
             <td class="action-cell">
-              <button class="action-cell-btn edit-btn" data-index="${index}" title="Edit patient">
+              <button class="action-btn edit-btn" data-index="${index}" title="Edit patient">
                 <i class="fas fa-edit"></i>
               </button>
-              <button class="action-cell-btn delete-btn-cell" data-index="${index}" title="Delete patient">
+              <button class="action-btn delete-btn" data-index="${index}" title="Delete patient">
                 <i class="fas fa-trash"></i>
               </button>
             </td>
@@ -423,6 +665,8 @@
           patientsBody.appendChild(row);
         });
       }
+      
+      updateStats();
     }
 
     // Open modal for adding new patient
@@ -430,6 +674,11 @@
       modalTitle.textContent = 'Add New Patient';
       patientForm.reset();
       patientId.value = '';
+      
+      // Set default date to today
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('lastVisit').value = today;
+      
       patientModal.style.display = 'flex';
       document.getElementById('patientName').focus();
     }
@@ -440,25 +689,29 @@
       modalTitle.textContent = 'Edit Patient';
       patientId.value = index;
       
-      document.getElementById('patientName').value = patient.name;
+      document.getElementById('patientName').value = patient.patientName;
       document.getElementById('condition').value = patient.condition;
       document.getElementById('lastVisit').value = patient.lastVisit;
       document.getElementById('clinician').value = patient.clinician;
+      document.getElementById('status').value = patient.status;
+      document.getElementById('notes').value = patient.notes || '';
       
       patientModal.style.display = 'flex';
       document.getElementById('patientName').focus();
     }
 
-    // Save patient (add or update)
+    // Save patient (add or update) - FIXED VERSION
     function savePatient(e) {
       e.preventDefault();
       
       const index = patientId.value;
       const patientData = {
-        name: document.getElementById('patientName').value,
+        patientName: document.getElementById('patientName').value,
         condition: document.getElementById('condition').value,
         lastVisit: document.getElementById('lastVisit').value,
-        clinician: document.getElementById('clinician').value
+        clinician: document.getElementById('clinician').value,
+        status: document.getElementById('status').value,
+        notes: document.getElementById('notes').value
       };
       
       if (index === '') {
@@ -500,6 +753,17 @@
       }
     }
 
+    // Search functionality
+    function searchPatients() {
+      const filter = searchInput.value.toLowerCase();
+      const rows = document.querySelectorAll("#patientsBody tr");
+      
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+      });
+    }
+
     // Event listeners
     addPatientBtn.addEventListener('click', openAddModal);
     
@@ -511,7 +775,10 @@
       patientModal.style.display = 'none';
     });
     
+    // Form submission - FIXED: Using proper form submission
     patientForm.addEventListener('submit', savePatient);
+    
+    searchInput.addEventListener('keyup', searchPatients);
     
     // Close modal when clicking outside
     window.addEventListener('click', (e) => {
@@ -527,91 +794,53 @@
         openEditModal(index);
       }
       
-      if (e.target.closest('.delete-btn-cell')) {
-        const index = e.target.closest('.delete-btn-cell').getAttribute('data-index');
+      if (e.target.closest('.delete-btn')) {
+        const index = e.target.closest('.delete-btn').getAttribute('data-index');
         deletePatient(index);
       }
     });
 
-    // Search filter
-    document.getElementById('searchInput').addEventListener('keyup', function() {
-      const filter = this.value.toLowerCase();
-      const rows = document.querySelectorAll("#patientsBody tr");
-      rows.forEach(row => {
-        const text = row.textContent.toLowerCase();
-        row.style.display = text.includes(filter) ? "" : "none";
-      });
-    });
-
-    // Select All functionality
-    document.getElementById('selectAll').addEventListener('change', function() {
-      const checkboxes = document.querySelectorAll('.patient-checkbox');
-      checkboxes.forEach(checkbox => {
-        checkbox.checked = this.checked;
-      });
-    });
-
-    // Delete selected patients
-    document.getElementById('deleteSelectedBtn').addEventListener('click', function() {
-      const selectedCheckboxes = document.querySelectorAll('.patient-checkbox:checked');
-      
-      if (selectedCheckboxes.length === 0) {
-        alert("Please select at least one patient to delete.");
-        return;
-      }
-      
-      if (confirm(`Are you sure you want to delete ${selectedCheckboxes.length} patient(s)?`)) {
-        // Get indices of selected patients
-        const indices = Array.from(selectedCheckboxes).map(cb => {
-          const row = cb.closest('tr');
-          return Array.from(row.parentNode.children).indexOf(row);
-        }).sort((a, b) => b - a); // Sort in descending order for safe deletion
-        
-        // Remove patients from array
-        indices.forEach(index => {
-          patients.splice(index, 1);
-        });
-        
-        // Save to localStorage
-        localStorage.setItem(PATIENTS_KEY, JSON.stringify(patients));
-        
-        // Update display
-        displayPatients();
-        
-        // Show success toast
-        const toast = document.getElementById('successToast');
-        toast.textContent = `${selectedCheckboxes.length} patient(s) deleted successfully`;
-        toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 2000);
-        
-        // Uncheck select all checkbox
-        document.getElementById('selectAll').checked = false;
-      }
+    // Logout functionality
+    document.getElementById('logoutBtn').addEventListener('click', function(e) {
+      e.preventDefault();
+      localStorage.removeItem('loggedIn');
+      sessionStorage.removeItem('loggedIn');
+      window.location.href = 'login.html';
     });
 
     // Initialize the patients page
     displayPatients();
     
-    // Add some sample data if empty
+    // Add some sample data if empty - FIXED: Using consistent data structure
     if (patients.length === 0) {
+      const today = new Date().toISOString().split('T')[0];
+      const lastWeek = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+      const twoWeeksAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+      
       patients = [
         {
-          name: "Jane Doe",
+          patientName: "Jane Doe",
           condition: "Hypertension",
-          lastVisit: "Nov 10, 2025",
-          clinician: "Dr. Mugenzi"
+          lastVisit: today,
+          clinician: "Dr. Mugenzi",
+          status: "active",
+          notes: "Stable condition, continue current medication"
         },
         {
-          name: "John Smith",
+          patientName: "John Smith",
           condition: "Diabetes Type II",
-          lastVisit: "Nov 9, 2025",
-          clinician: "Dr. Uwase"
+          lastVisit: lastWeek,
+          clinician: "Dr. Uwase",
+          status: "followup",
+          notes: "Needs follow-up on blood sugar levels"
         },
         {
-          name: "Amina K.",
+          patientName: "Amina K.",
           condition: "Asthma",
-          lastVisit: "Nov 8, 2025",
-          clinician: "Dr. Niyonkuru"
+          lastVisit: twoWeeksAgo,
+          clinician: "Dr. Niyonkuru",
+          status: "active",
+          notes: "Responding well to inhaler treatment"
         }
       ];
       localStorage.setItem(PATIENTS_KEY, JSON.stringify(patients));
@@ -619,4 +848,4 @@
     }
   </script>
 </body>
-</html>~
+</html>
